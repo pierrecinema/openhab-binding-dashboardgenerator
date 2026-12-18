@@ -47,6 +47,8 @@ a{color:#0a58ca}
 .imgrow{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:2px 0 6px 36px}
 .imgrow img{width:72px;height:48px;object-fit:cover;border-radius:8px;background:#e9e9ee}
 .imgrow small{color:#6b6762;font-size:12.5px}
+.rname{display:flex;gap:6px;align-items:center}.rname input{font-weight:600}
+.wgcard{border-top:1px solid #eee;padding:8px 0}.wgcard textarea{width:100%;border:1.5px solid #d4d1c9;border-radius:10px;padding:8px 12px;font:inherit}
 .msrow{grid-column:1/-1;display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:2px 0 8px 36px}
 .msbtn{min-height:36px;padding:0 12px;border:1.5px solid #d4d1c9;border-radius:10px;background:#fff;font:inherit;cursor:pointer}
 .chip{background:#eceae5;border-radius:99px;padding:2px 4px 2px 10px;font-size:13px;display:inline-flex;gap:2px;align-items:center}
@@ -96,10 +98,13 @@ a{color:#0a58ca}
   <br><b>Eigene Kacheln</b> <small class="h">zeigen den Wert eines beliebigen Items an, z. B. Stromverbrauch oder Fensterstatus.</small>
   <div id="customs"></div>
   <button type="button" id="cu-add" style="margin:6px 0 10px">+ Kachel hinzufügen</button>
+  <br><b>Eigene Widgets</b> <small class="h">Widgets aus deiner openHAB-Bibliothek, zum Beispiel selbst gebaute Kacheln. Nach der Wahl erscheinen die Felder des Widgets.</small>
+  <div id="wgs"></div>
+  <button type="button" id="wg-add" style="margin:6px 0 10px">+ Widget hinzufügen</button>
   <label for="al">Alarm- oder Sicherheits-Item (nur Anzeige)</label><input type="text" id="al" list="dl-all" placeholder="Item suchen" autocomplete="off">
   <label for="we">Aussentemperatur-Item</label><input type="text" id="we" list="dl-num" placeholder="Item suchen" autocomplete="off">
  </div>
- <datalist id="dl-all"></datalist><datalist id="dl-num"></datalist><datalist id="dl-sw"></datalist><datalist id="dl-pg"></datalist>
+ <datalist id="dl-all"></datalist><datalist id="dl-num"></datalist><datalist id="dl-sw"></datalist><datalist id="dl-pg"></datalist><datalist id="dl-wg"></datalist>
 
  </div>
 
@@ -171,6 +176,7 @@ async function load(){
  const [it,pg]=await Promise.all([api('GET','/rest/items?metadata=semantics&fields=name,label,type,metadata,tags'),api('GET','/rest/ui/components/ui:page')]);
  if(!it.ok){$('rooms').innerHTML='<span class="er">'+why(it)+'</span>';return}
  ITEMS=it.data;PAGES=pg.ok?pg.data:[];
+ api('GET','/rest/ui/components/ui:widget').then(w=>{if(w.ok){WIDGETS=w.data.map(x=>x.uid).sort();$('dl-wg').innerHTML=WIDGETS.map(u=>'<option value="'+esc(u)+'">').join('')}});
  $('dl-pg').innerHTML=PAGES.map(p=>'<option value="'+esc(((p.config&&p.config.label)||p.uid)+' ('+p.uid+')')+'">').join('');
  $('dl-all').innerHTML=ITEMS.map(opt).join('');
  $('dl-num').innerHTML=ITEMS.filter(i=>/^Number/.test(i.type)).map(opt).join('');
@@ -187,6 +193,34 @@ const isPhoto=()=>{const l=LAY.find(x=>x.id===st.lay);return !!l&&(l.archetype==
 function imgRow(r,i){
  return '<div class="imgrow">'+(r.img?'<img src="'+esc(r.img)+'" alt="">':'')+'<label style="margin:0;font-weight:500">'+(r.img?'Anderes Bild':'Foto hochladen')+' <input type="file" accept="image/jpeg,image/png,image/webp" data-up="'+i+'"></label>'+(r.img?'<button type="button" data-rmimg="'+i+'">Bild entfernen</button>':'')+(r.upmsg?'<small class="'+(r.uperr?'er':'')+'">'+esc(r.upmsg)+'</small>':'')+'</div>';
 }
+let WIDGETS=[],widgetsUsed=[];
+async function pickWidget(i,v){
+ const x=widgetsUsed[i];x.w=v.trim();x.vals={};x.params=[];
+ if(WIDGETS.includes(x.w)){const d=await api('GET','/rest/ui/components/ui:widget/'+encodeURIComponent(x.w));
+  if(d.ok&&d.data&&d.data.props)x.params=(d.data.props.parameters||[]).map(q=>({name:q.name,label:q.label||q.name,type:q.type||'TEXT',context:q.context||'',def:q.default}))}
+ drawWidgets();schedulePreview();
+}
+function drawWidgets(){
+ $('wgs').innerHTML=widgetsUsed.map((x,i)=>'<div class="wgcard"><div class="room" style="grid-template-columns:1fr 160px auto"><input type="text" data-wk="'+i+'" list="dl-wg" value="'+esc(x.w)+'" placeholder="Widget suchen" aria-label="Widget" autocomplete="off"><select data-wf="'+i+'" aria-label="Breite"><option value="1"'+(x.full?' selected':'')+'>ganze Zeile</option><option value="0"'+(x.full?'':' selected')+'>wie eine Kachel</option></select><button type="button" data-wr="'+i+'">Entfernen</button></div>'
+  +(x.params||[]).map(q=>'<label>'+esc(q.label)+' <small class="h">'+esc(q.name)+'</small></label><input type="text" data-wp="'+i+'" data-wn="'+esc(q.name)+'" '+(q.context==='item'?'list="dl-all" ':'')+'value="'+esc((x.vals||{})[q.name]||'')+'" placeholder="'+(q.def!==undefined?esc(String(q.def)):'')+'" autocomplete="off">').join('')
+  +'<label>Weitere Eigenschaften <small class="h">eine pro Zeile: name=wert</small></label><textarea rows="2" data-we="'+i+'">'+esc(x.extra||'')+'</textarea></div>').join('');
+}
+$('wg-add').onclick=()=>{widgetsUsed.push({w:'',full:true,vals:{},extra:'',params:[]});drawWidgets()};
+$('wgs').addEventListener('change',e=>{const d=e.target.dataset;
+ if(d.wk!==undefined)pickWidget(+d.wk,e.target.value);
+ else if(d.wf!==undefined)widgetsUsed[d.wf].full=e.target.value==='1';
+ else if(d.wp!==undefined)widgetsUsed[d.wp].vals[d.wn]=e.target.value;
+ else if(d.we!==undefined)widgetsUsed[d.we].extra=e.target.value});
+$('wgs').addEventListener('click',e=>{const r=e.target.dataset.wr;if(r!==undefined){widgetsUsed.splice(+r,1);drawWidgets()}});
+function wgNode(x){
+ const cfg={},put=(k,v,q)=>{v=String(v).trim();if(!v)return;
+  if(q&&q.context==='item')v=nameOf(v)||v;
+  cfg[k]=v==='true'?true:v==='false'?false:(/^-?\d+(\.\d+)?$/.test(v)&&q&&/NUMBER|INTEGER/.test(q.type))?Number(v):v};
+ (x.params||[]).forEach(q=>put(q.name,(x.vals||{})[q.name]||'',q));
+ (x.extra||'').split('\n').forEach(l=>{const m=/^\s*([^=:]+?)\s*[=:]\s*(.*)$/.exec(l);if(m)put(m[1],m[2],null)});
+ return{component:'widget:'+x.w,config:cfg,slots:{}};
+}
+const usedWidgets=()=>widgetsUsed.filter(x=>WIDGETS.includes(x.w)||x.w);
 let openRoom=-1,msq='';
 const labOf=n=>{const it=ITEMS.find(i=>i.name===n);return it?lab(it):n};
 const msChips=(r,i)=>(r.items||[]).map(x=>'<span class="chip">'+esc(labOf(x))+'<button type="button" data-msx="'+esc(x)+'" data-r="'+i+'" aria-label="'+esc(labOf(x))+' entfernen">×</button></span>').join('');
@@ -206,7 +240,7 @@ function drawPanel(){
 function refreshChips(i){const r=ROOMS[i];$('mc-'+i).innerHTML=msChips(r,i);$('mb-'+i).textContent=msLabel(r)}
 function drawRooms(){
  if(!ROOMS.length){$('rooms').innerHTML='<small class="h">Keine Räume im semantischen Modell gefunden. Füge unten eigene Räume hinzu.</small>';return}
- $('rooms').innerHTML=ROOMS.map((r,i)=>'<div class="room"><input type="checkbox" data-u="'+i+'" '+(r.use?'checked':'')+' aria-label="'+esc(r.label)+' verwenden"><b>'+esc(r.label)+(r.custom?' <button type="button" data-rm="'+i+'" aria-label="'+esc(r.label)+' entfernen">Entfernen</button>':'')+'</b><input type="text" data-t="'+i+'" list="dl-num" value="'+esc(r.tl)+'" placeholder="Temperatur-Item suchen" aria-label="Temperatur-Item für '+esc(r.label)+'" autocomplete="off">'+(isPhoto()?imgRow(r,i):'')+msRow(r,i)+'</div>').join('');
+ $('rooms').innerHTML=ROOMS.map((r,i)=>'<div class="room"><input type="checkbox" data-u="'+i+'" '+(r.use?'checked':'')+' aria-label="'+esc(r.label)+' verwenden"><span class="rname"><input type="text" data-n="'+i+'" value="'+esc(r.label)+'" aria-label="Name des Raums '+esc(r.label)+'" autocomplete="off">'+(r.custom?'<button type="button" data-rm="'+i+'" aria-label="'+esc(r.label)+' entfernen">Entfernen</button>':'')+'</span><input type="text" data-t="'+i+'" list="dl-num" value="'+esc(r.tl)+'" placeholder="Temperatur-Item suchen" aria-label="Temperatur-Item für '+esc(r.label)+'" autocomplete="off">'+(isPhoto()?imgRow(r,i):'')+msRow(r,i)+'</div>').join('');
  if(openRoom>=0)drawPanel();
 }
 $('ar-add').onclick=()=>{
@@ -253,7 +287,7 @@ document.addEventListener('click',e=>{if(openRoom>=0&&!e.target.closest('.msrow'
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openRoom>=0){openRoom=-1;drawRooms()}});
 $('rooms').addEventListener('click',e=>{const r=e.target.dataset.rmimg;if(r!==undefined){ROOMS[+r].img='';ROOMS[+r].upmsg='';drawRooms();schedulePreview()}});
 $('rooms').addEventListener('click',e=>{const r=e.target.dataset.rm;if(r!==undefined){ROOMS.splice(+r,1);drawRooms()}});
-$('rooms').addEventListener('change',e=>{const u=e.target.dataset.u,t=e.target.dataset.t;if(u!==undefined)ROOMS[u].use=e.target.checked;if(t!==undefined){ROOMS[t].tl=e.target.value;ROOMS[t].temp=nameOf(e.target.value)}});
+$('rooms').addEventListener('change',e=>{const u=e.target.dataset.u,t=e.target.dataset.t,nn=e.target.dataset.n;if(nn!==undefined){const v=e.target.value.trim();if(v)ROOMS[nn].label=v;else e.target.value=ROOMS[nn].label}if(u!==undefined)ROOMS[u].use=e.target.checked;if(t!==undefined){ROOMS[t].tl=e.target.value;ROOMS[t].temp=nameOf(e.target.value)}});
 let scenes=[{l:'',i:'',c:'ON'},{l:'',i:'',c:'ON'},{l:'',i:'',c:'ON'}];
 function drawScenes(){
  $('scenes').innerHTML=scenes.map((s,i)=>'<div class="room" style="grid-template-columns:1fr 1fr 90px"><input type="text" data-sl="'+i+'" value="'+esc(s.l)+'" placeholder="Name, z. B. Kino"><input type="text" data-si="'+i+'" list="dl-sw" value="'+esc(s.i)+'" placeholder="Item suchen" autocomplete="off"><input type="text" data-sc="'+i+'" value="'+esc(s.c)+'" aria-label="Befehl"></div>').join('');
@@ -328,7 +362,9 @@ function buildPage(){
  if(al)extra.push(col(W,[{component:'oh-label-card',config:{title:'Sicherheit',item:al,style:tileStyle()},slots:{}}]));
  if(we)extra.push(col(W,[{component:'oh-label-card',config:{title:'Draussen',item:we,style:tileStyle()},slots:{}}]));
  customs.filter(c=>c.l&&nameOf(c.i)).forEach(c=>extra.push(col(W,[{component:'oh-label-card',config:{title:c.l,item:nameOf(c.i),style:tileStyle()},slots:{}}])));
+ usedWidgets().filter(x=>!x.full).forEach(x=>extra.push(col(W,[wgNode(x)])));
  blocks.push({component:'oh-block',config:{style},slots:{default:[row(a==='alert'?extra.concat(tiles):tiles.concat(extra))]}});
+ usedWidgets().filter(x=>x.full).forEach(x=>blocks.push({component:'oh-block',config:{style},slots:{default:[row([col(100,[wgNode(x)])])]}}));
  const label=$('pt').value.trim()||lay.name;
  const uid=mainUid();
  return{uid,component:'oh-layout-page',config:{label},tags:['dashboardgenerator'],props:{parameters:[],parameterGroups:[]},slots:{default:blocks}};
@@ -350,6 +386,7 @@ function pvNode(n){
   case 'oh-toggle-card':return '<div class="tile" style="'+esc(css(c.style))+'"><b>'+esc(c.title||'')+'</b><small>Schalter, Item: '+esc(c.item||'')+'</small></div>';
   case 'oh-button':return '<div class="btn">'+esc(c.text||'')+'<small>sendet '+esc(c.actionCommand||'')+' an '+esc(c.actionItem||'')+'</small></div>';
  }
+ if((n.component||'').indexOf('widget:')===0)return '<div class="tile" style="border:2px dashed #999"><b>Eigenes Widget</b><small>'+esc(n.component.slice(7))+'</small>'+Object.keys(c).map(k=>'<small>'+esc(k)+' = '+esc(c[k])+'</small>').join('')+'</div>';
  return kids;
 }
 function drawPreview(){
@@ -366,6 +403,7 @@ function drawPreview(){
  li.push('Seite: <b>'+esc(page.config.label)+'</b> (Kennung <code>'+esc(page.uid)+'</code>), Layout «'+esc(lay.name)+'», '+DEV[st.dev][0]+', '+(MODES.find(m=>m[0]===st.mode)||[])[1]);
  if((lay.archetype==='photo'||lay.archetype==='photobig'))li.push(rooms.filter(r=>r.img).length+' von '+rooms.length+' Räumen mit eigenem Foto (Ordner conf/html/dashboardgenerator)');
  if(rp.length)li.push(rp.length+' Raumseiten werden zusätzlich erstellt: '+rp.map(q=>esc(q.config.label)+' ('+q.slots.default[0].slots.default[0].slots.default.length+' Items)').join(', '));
+ if(usedWidgets().length)li.push(usedWidgets().length+' eigene Widgets: '+usedWidgets().map(x=>esc(x.w)).join(', '));
  li.push(rooms.length+' Räume: '+rooms.map(r=>esc(r.label)+(r.temp?'':' <span class="wn">(ohne Temperatur-Item)</span>')+(r.page?' → Seite '+esc(r.page):'')).join(', '));
  const sc=scenes.filter(x=>x.l&&nameOf(x.i));
  li.push(sc.length?sc.length+' Szenen: '+sc.map(x=>esc(x.l)+' ('+esc(nameOf(x.i))+' '+esc(x.c||'ON')+')').join(', '):'Keine Szenen');
