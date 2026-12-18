@@ -16,7 +16,7 @@ h2{margin:26px 0 10px;font-size:18px}
 .steps b.on{background:#1c1c1e;color:#fff}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
 .lay{background:#fff;border:2px solid transparent;border-radius:14px;padding:8px;text-align:left;cursor:pointer;font:inherit;color:inherit}
-.lay img{width:100%;display:block;border-radius:8px;aspect-ratio:200/130}
+.lay img{width:100%;display:block;border-radius:8px;aspect-ratio:4/3;object-fit:cover;object-position:top;background:#e9e9ee}
 .lay b{display:block;margin-top:6px;font-size:14px}.lay small{color:#6b6762;font-size:12px;line-height:1.3;display:block}
 .lay[aria-pressed=true]{border-color:#1c1c1e}
 .card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px}
@@ -54,14 +54,25 @@ a{color:#0a58ca}
 
  <h2>3 Räume und Module</h2>
  <div class="card"><b>Räume</b> <small class="h">aus dem semantischen Modell von openHAB. Temperatur-Item wird gesucht und kann geändert werden.</small>
-  <div id="rooms" style="margin-top:8px"><small class="h">Lade …</small></div></div>
+  <div id="rooms" style="margin-top:8px"><small class="h">Lade …</small></div>
+  <div style="margin-top:12px"><b>Eigenen Raum hinzufügen</b> <small class="h">falls ein Raum im semantischen Modell fehlt oder nicht stimmt. Name genügt, Temperatur-Item und Seite sind optional.</small></div>
+  <div class="room" id="addroom" style="grid-template-columns:1fr 1fr 1fr auto">
+   <input type="text" id="ar-n" placeholder="Raumname, z. B. Keller" aria-label="Name des neuen Raums">
+   <input type="text" id="ar-t" list="dl-num" placeholder="Temperatur-Item suchen (optional)" aria-label="Temperatur-Item des neuen Raums" autocomplete="off">
+   <input type="text" id="ar-p" list="dl-pg" placeholder="Seite beim Antippen (optional)" aria-label="Seite des neuen Raums" autocomplete="off">
+   <button type="button" id="ar-add">Hinzufügen</button>
+  </div></div>
  <div class="card" id="mods">
   <b>Szenen</b> <small class="h">Schalter, die einen Befehl senden. Leer lassen, wenn du keine willst.</small>
   <div id="scenes"></div>
+  <button type="button" id="sc-add" style="margin:6px 0 10px">+ Szene hinzufügen</button>
+  <br><b>Eigene Kacheln</b> <small class="h">zeigen den Wert eines beliebigen Items an, z. B. Stromverbrauch oder Fensterstatus.</small>
+  <div id="customs"></div>
+  <button type="button" id="cu-add" style="margin:6px 0 10px">+ Kachel hinzufügen</button>
   <label for="al">Alarm- oder Sicherheits-Item (nur Anzeige)</label><input type="text" id="al" list="dl-all" placeholder="Item suchen" autocomplete="off">
   <label for="we">Aussentemperatur-Item</label><input type="text" id="we" list="dl-num" placeholder="Item suchen" autocomplete="off">
  </div>
- <datalist id="dl-all"></datalist><datalist id="dl-num"></datalist><datalist id="dl-sw"></datalist>
+ <datalist id="dl-all"></datalist><datalist id="dl-num"></datalist><datalist id="dl-sw"></datalist><datalist id="dl-pg"></datalist>
 
  <h2>4 Erstellen</h2>
  <div class="card">
@@ -122,6 +133,7 @@ async function load(){
  const [it,pg]=await Promise.all([api('GET','/rest/items?metadata=semantics&fields=name,label,type,metadata,tags'),api('GET','/rest/ui/components/ui:page')]);
  if(!it.ok){$('rooms').innerHTML='<span class="er">'+why(it)+'</span>';return}
  ITEMS=it.data;PAGES=pg.ok?pg.data:[];
+ $('dl-pg').innerHTML=PAGES.map(p=>'<option value="'+esc(((p.config&&p.config.label)||p.uid)+' ('+p.uid+')')+'">').join('');
  $('dl-all').innerHTML=ITEMS.map(opt).join('');
  $('dl-num').innerHTML=ITEMS.filter(i=>/^Number/.test(i.type)).map(opt).join('');
  $('dl-sw').innerHTML=ITEMS.filter(i=>/^(Switch|Dimmer|String|Number)/.test(i.type)).map(opt).join('');
@@ -134,19 +146,34 @@ async function load(){
  drawRooms();
 }
 function drawRooms(){
- if(!ROOMS.length){$('rooms').innerHTML='<span class="er">Keine Räume im semantischen Modell gefunden. Lege in openHAB unter Modell Räume (Location) an.</span>';return}
- $('rooms').innerHTML=ROOMS.map((r,i)=>'<div class="room"><input type="checkbox" data-u="'+i+'" '+(r.use?'checked':'')+' aria-label="'+esc(r.label)+' verwenden"><b>'+esc(r.label)+'</b><input type="text" data-t="'+i+'" list="dl-num" value="'+esc(r.tl)+'" placeholder="Temperatur-Item suchen" aria-label="Temperatur-Item für '+esc(r.label)+'" autocomplete="off"></div>').join('');
+ if(!ROOMS.length){$('rooms').innerHTML='<small class="h">Keine Räume im semantischen Modell gefunden. Füge unten eigene Räume hinzu.</small>';return}
+ $('rooms').innerHTML=ROOMS.map((r,i)=>'<div class="room"><input type="checkbox" data-u="'+i+'" '+(r.use?'checked':'')+' aria-label="'+esc(r.label)+' verwenden"><b>'+esc(r.label)+(r.custom?' <button type="button" data-rm="'+i+'" aria-label="'+esc(r.label)+' entfernen">Entfernen</button>':'')+'</b><input type="text" data-t="'+i+'" list="dl-num" value="'+esc(r.tl)+'" placeholder="Temperatur-Item suchen" aria-label="Temperatur-Item für '+esc(r.label)+'" autocomplete="off"></div>').join('');
 }
+$('ar-add').onclick=()=>{
+ const n=$('ar-n').value.trim();if(!n){$('ar-n').focus();return}
+ const pv=$('ar-p').value,pm=/\(([^()]+)\)\s*$/.exec(pv||''),pu=pm?pm[1]:((PAGES.find(p=>p.uid===pv.trim())||{}).uid||'');
+ ROOMS.push({name:'',label:n,temp:nameOf($('ar-t').value),page:pu,use:true,custom:true,tl:$('ar-t').value});
+ $('ar-n').value=$('ar-t').value=$('ar-p').value='';drawRooms();
+};
+$('rooms').addEventListener('click',e=>{const r=e.target.dataset.rm;if(r!==undefined){ROOMS.splice(+r,1);drawRooms()}});
 $('rooms').addEventListener('change',e=>{const u=e.target.dataset.u,t=e.target.dataset.t;if(u!==undefined)ROOMS[u].use=e.target.checked;if(t!==undefined){ROOMS[t].tl=e.target.value;ROOMS[t].temp=nameOf(e.target.value)}});
 let scenes=[{l:'',i:'',c:'ON'},{l:'',i:'',c:'ON'},{l:'',i:'',c:'ON'}];
 function drawScenes(){
  $('scenes').innerHTML=scenes.map((s,i)=>'<div class="room" style="grid-template-columns:1fr 1fr 90px"><input type="text" data-sl="'+i+'" value="'+esc(s.l)+'" placeholder="Name, z. B. Kino"><input type="text" data-si="'+i+'" list="dl-sw" value="'+esc(s.i)+'" placeholder="Item suchen" autocomplete="off"><input type="text" data-sc="'+i+'" value="'+esc(s.c)+'" aria-label="Befehl"></div>').join('');
 }
+$('sc-add').onclick=()=>{scenes.push({l:'',i:'',c:'ON'});drawScenes()};
+let customs=[];
+function drawCustoms(){
+ $('customs').innerHTML=customs.map((c,i)=>'<div class="room" style="grid-template-columns:1fr 1fr auto"><input type="text" data-cl="'+i+'" value="'+esc(c.l)+'" placeholder="Name, z. B. Strom" aria-label="Name der Kachel"><input type="text" data-ci="'+i+'" list="dl-all" value="'+esc(c.i)+'" placeholder="Item suchen" autocomplete="off" aria-label="Item der Kachel"><button type="button" data-cr="'+i+'">Entfernen</button></div>').join('');
+}
+$('cu-add').onclick=()=>{customs.push({l:'',i:''});drawCustoms()};
+$('customs').addEventListener('change',e=>{const d=e.target.dataset;if(d.cl!==undefined)customs[d.cl].l=e.target.value;if(d.ci!==undefined)customs[d.ci].i=e.target.value});
+$('customs').addEventListener('click',e=>{const r=e.target.dataset.cr;if(r!==undefined){customs.splice(+r,1);drawCustoms()}});
 $('scenes').addEventListener('change',e=>{const d=e.target.dataset;if(d.sl!==undefined)scenes[d.sl].l=e.target.value;if(d.si!==undefined)scenes[d.si].i=e.target.value;if(d.sc!==undefined)scenes[d.sc].c=e.target.value});
 
 /* ---------- Oberfläche ---------- */
 function draw(){
- $('gal').innerHTML=LAY.map(l=>'<button class="lay" data-l="'+l.id+'" aria-pressed="'+(l.id===st.lay)+'"><img src="previews/'+l.id+'.svg" alt="" loading="lazy"><b>'+l.nr+'. '+esc(l.name)+'</b><small>'+esc(l.desc)+'</small></button>').join('');
+ $('gal').innerHTML=LAY.map(l=>'<button class="lay" data-l="'+l.id+'" aria-pressed="'+(l.id===st.lay)+'"><img src="previews/'+l.id+'.png" alt="" loading="lazy"><b>'+l.nr+'. '+esc(l.name)+'</b><small>'+esc(l.desc)+'</small></button>').join('');
  $('dev').innerHTML=Object.keys(DEV).map(k=>'<button data-d="'+k+'" aria-pressed="'+(k===st.dev)+'">'+DEV[k][0]+'</button>').join('');
  $('mode').innerHTML=MODES.map(m=>'<button data-m="'+m[0]+'" aria-pressed="'+(m[0]===st.mode)+'">'+m[1]+'</button>').join('');
  $('lcount').textContent='('+LAY.length+')';
@@ -182,6 +209,7 @@ function buildPage(){
  const al=nameOf($('al').value),we=nameOf($('we').value);
  if(al)extra.push(col(w,[{component:'oh-label-card',config:{title:'Sicherheit',item:al,style:tileStyle()},slots:{}}]));
  if(we)extra.push(col(w,[{component:'oh-label-card',config:{title:'Draussen',item:we,style:tileStyle()},slots:{}}]));
+ customs.filter(c=>c.l&&nameOf(c.i)).forEach(c=>extra.push(col(w,[{component:'oh-label-card',config:{title:c.l,item:nameOf(c.i),style:tileStyle()},slots:{}}])));
  blocks.push({component:'oh-block',config:{style},slots:{default:[row(a==='alert'?extra.concat(tiles):tiles.concat(extra))]}});
  const label=$('pt').value.trim()||lay.name;
  const uid='gen_'+slug(lay.id+'_'+label);
