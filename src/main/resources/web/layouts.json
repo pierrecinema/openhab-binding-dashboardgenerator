@@ -7,7 +7,12 @@
   "archetype": "grid",
   "greeting": false,
   "scenes": true,
-  "base": "light"
+  "base": "light",
+  "pal": {
+   "bg": "#f2f2f5",
+   "tile": "#ffffff",
+   "ink": "#1c1c1e"
+  }
  },
  {
   "id": "grundriss",
@@ -17,7 +22,12 @@
   "archetype": "plan",
   "greeting": false,
   "scenes": false,
-  "base": "dark"
+  "base": "dark",
+  "pal": {
+   "bg": "#12161f",
+   "tile": "#1e2635",
+   "ink": "#e8ecf5"
+  }
  },
  {
   "id": "szenen",
@@ -27,7 +37,12 @@
   "archetype": "hero",
   "greeting": true,
   "scenes": true,
-  "base": "dark"
+  "base": "dark",
+  "pal": {
+   "bg": "linear-gradient(170deg,#241b3a,#3b2a4f 45%,#6a3b4a)",
+   "tile": "rgba(255,255,255,.14)",
+   "ink": "#ffffff"
+  }
  },
  {
   "id": "raumseite",
@@ -37,7 +52,12 @@
   "archetype": "tabs",
   "greeting": false,
   "scenes": false,
-  "base": "light"
+  "base": "light",
+  "pal": {
+   "bg": "#f6f4ef",
+   "tile": "#ffffff",
+   "ink": "#1d1b17"
+  }
  },
  {
   "id": "medien",
@@ -47,7 +67,12 @@
   "archetype": "media",
   "greeting": false,
   "scenes": false,
-  "base": "dark"
+  "base": "dark",
+  "pal": {
+   "bg": "#161a26",
+   "tile": "#232a3d",
+   "ink": "#ffffff"
+  }
  },
  {
   "id": "bento",
@@ -57,7 +82,12 @@
   "archetype": "bento",
   "greeting": false,
   "scenes": false,
-  "base": "light"
+  "base": "light",
+  "pal": {
+   "bg": "#eceaf0",
+   "tile": "#ffffff",
+   "ink": "#1c1c1e"
+  }
  },
  {
   "id": "zentrale",
@@ -67,7 +97,12 @@
   "archetype": "alert",
   "greeting": false,
   "scenes": false,
-  "base": "light"
+  "base": "light",
+  "pal": {
+   "bg": "#f7f8f6",
+   "tile": "#ffffff",
+   "ink": "#1c1c1e"
+  }
  },
  {
   "id": "wandtablet",
@@ -77,7 +112,12 @@
   "archetype": "side",
   "greeting": false,
   "scenes": false,
-  "base": "dark"
+  "base": "dark",
+  "pal": {
+   "bg": "#1d1a14",
+   "tile": "#2e2a20",
+   "ink": "#f3ecdc"
+  }
  },
  {
   "id": "editorial",
@@ -87,7 +127,12 @@
   "archetype": "list",
   "greeting": false,
   "scenes": false,
-  "base": "light"
+  "base": "light",
+  "pal": {
+   "bg": "#f3eee4",
+   "tile": "#fbf8f1",
+   "ink": "#1d1b17"
+  }
  },
  {
   "id": "hausschnitt",
@@ -97,7 +142,12 @@
   "archetype": "floors",
   "greeting": false,
   "scenes": false,
-  "base": "light"
+  "base": "light",
+  "pal": {
+   "bg": "#eef1f5",
+   "tile": "#ffffff",
+   "ink": "#1c1c1e"
+  }
  },
  {
   "id": "morgen",
@@ -107,7 +157,12 @@
   "archetype": "hero",
   "greeting": true,
   "scenes": true,
-  "base": "light"
+  "base": "light",
+  "pal": {
+   "bg": "linear-gradient(180deg,#ffe3c4,#f7efe6 60%)",
+   "tile": "rgba(255,255,255,.75)",
+   "ink": "#3a2410"
+  }
  },
  {
   "id": "tag",
@@ -117,7 +172,12 @@
   "archetype": "hero",
   "greeting": true,
   "scenes": true,
-  "base": "light"
+  "base": "light",
+  "pal": {
+   "bg": "linear-gradient(180deg,#bcdcff,#e8f2ff 60%)",
+   "tile": "rgba(255,255,255,.8)",
+   "ink": "#1c2b3e"
+  }
  },
  {
   "id": "abend",
@@ -127,7 +187,12 @@
   "archetype": "hero",
   "greeting": true,
   "scenes": true,
-  "base": "dark"
+  "base": "dark",
+  "pal": {
+   "bg": "linear-gradient(170deg,#241b3a,#4a2f58 45%,#7a4256)",
+   "tile": "rgba(255,255,255,.14)",
+   "ink": "#ffffff"
+  }
  },
  {
   "id": "nacht",
@@ -137,7 +202,12 @@
   "archetype": "hero",
   "greeting": true,
   "scenes": false,
-  "base": "dark"
+  "base": "dark",
+  "pal": {
+   "bg": "radial-gradient(1000px 520px at 85% -10%,#1f2a52,#0d1020 65%)",
+   "tile": "rgba(255,255,255,.08)",
+   "ink": "#ffffff"
+  }
  },
  {
   "id": "wetter",
@@ -147,7 +217,12 @@
   "archetype": "weather",
   "greeting": true,
   "scenes": true,
-  "base": "light"
+  "base": "light",
+  "pal": {
+   "bg": "linear-gradient(180deg,#d9e6f7,#f3f1ec 55%)",
+   "tile": "#ffffff",
+   "ink": "#1c2b3e"
+  }
  },
  {
   "id": "minimal",
@@ -157,7 +232,12 @@
   "archetype": "list",
   "greeting": true,
   "scenes": true,
-  "base": "light"
+  "base": "light",
+  "pal": {
+   "bg": "#fafafb",
+   "tile": "#ffffff",
+   "ink": "#1c1c1e"
+  }
  },
  {
   "id": "zweispaltig",
@@ -167,7 +247,12 @@
   "archetype": "two",
   "greeting": true,
   "scenes": true,
-  "base": "light"
+  "base": "light",
+  "pal": {
+   "bg": "#f3f0ea",
+   "tile": "#ffffff",
+   "ink": "#1c1c1e"
+  }
  },
  {
   "id": "aktiv",
@@ -177,7 +262,12 @@
   "archetype": "active",
   "greeting": true,
   "scenes": false,
-  "base": "light"
+  "base": "light",
+  "pal": {
+   "bg": "#eef0f6",
+   "tile": "#ffffff",
+   "ink": "#1c1c1e"
+  }
  },
  {
   "id": "foto",
@@ -187,7 +277,12 @@
   "archetype": "photo",
   "greeting": true,
   "scenes": false,
-  "base": "light"
+  "base": "light",
+  "pal": {
+   "bg": "#f2efe9",
+   "tile": "#ffffff",
+   "ink": "#1c1c1e"
+  }
  },
  {
   "id": "fotogross",
@@ -197,7 +292,12 @@
   "archetype": "photobig",
   "greeting": true,
   "scenes": false,
-  "base": "dark"
+  "base": "dark",
+  "pal": {
+   "bg": "linear-gradient(170deg,#2a2236,#4b3a52 45%,#7b5560)",
+   "tile": "rgba(255,255,255,.14)",
+   "ink": "#ffffff"
+  }
  },
  {
   "id": "handymorgen",
@@ -207,7 +307,12 @@
   "archetype": "hero",
   "greeting": true,
   "scenes": true,
-  "base": "light"
+  "base": "light",
+  "pal": {
+   "bg": "linear-gradient(180deg,#ffe3c4,#f7efe6 60%)",
+   "tile": "rgba(255,255,255,.75)",
+   "ink": "#3a2410"
+  }
  },
  {
   "id": "handynacht",
@@ -217,6 +322,11 @@
   "archetype": "hero",
   "greeting": true,
   "scenes": false,
-  "base": "dark"
+  "base": "dark",
+  "pal": {
+   "bg": "radial-gradient(1000px 520px at 85% -10%,#1f2a52,#0d1020 65%)",
+   "tile": "rgba(255,255,255,.08)",
+   "ink": "#ffffff"
+  }
  }
 ]
