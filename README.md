@@ -18,7 +18,9 @@ Status: version 1.0.0. See [docs/SPEZIFIKATION.md](docs/SPEZIFIKATION.md).
 
 Pick one of the 42 layouts. Every layout shows a preview image. A dashboard you made before can be loaded from the list on top: all settings come back, rooms that are new in openHAB are added (not ticked), and you change or extend what you want. By default the same page is replaced; switch that off to save it as a new page, or press "Neu beginnen" to start fresh.
 
-<img src="docs/screenshots/schritt-1.png" width="480" alt="Step 1: choose a layout">
+<img src="docs/screenshots/schritt-1-1.png" width="480" alt="Step 1: choose a layout (1 of 3)">
+<img src="docs/screenshots/schritt-1-2.png" width="480" alt="Step 1: choose a layout (2 of 3)">
+<img src="docs/screenshots/schritt-1-3.png" width="480" alt="Step 1: choose a layout (3 of 3)">
 
 ### 2. Settings
 
