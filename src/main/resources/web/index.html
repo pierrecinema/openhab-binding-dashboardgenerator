@@ -105,6 +105,9 @@ a{color:#0a58ca}
   <small class="h">Hochkant bleiben es 2 auf dem Handy und 3 auf dem Tablet.</small>
   <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="icons" checked style="width:22px;height:22px"> Icons auf den Kacheln</label>
   <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="sbar" checked style="width:22px;height:22px"> Seite im Menü links von openHAB eintragen</label>
+  <label for="pgicon">Icon im Menü links</label><input type="text" id="pgicon" list="dl-pgicon" value="f7:house_fill" autocomplete="off" placeholder="z. B. f7:house_fill">
+  <datalist id="dl-pgicon"><option value="f7:house_fill"><option value="f7:house"><option value="f7:square_grid_2x2_fill"><option value="f7:rectangle_grid_2x2"><option value="f7:lightbulb_fill"><option value="f7:thermometer"><option value="f7:bolt_fill"><option value="f7:slider_horizontal_3"><option value="f7:tv"><option value="f7:shield_fill"><option value="f7:star_fill"><option value="f7:photo_fill"><option value="house"><option value="screen"><option value="light"><option value="heating"></datalist>
+  <small class="h">Das Symbol der Seite in der Seitenleiste. Mögliche Namen: <code>f7:…</code> (Framework7), <code>material:…</code> oder ein openHAB-Icon wie <code>house</code>. Leer lassen für das Standard-Symbol.</small>
   <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="nonav" style="width:22px;height:22px"> Kopfzeile und Menüknopf von openHAB auf dieser Seite ausblenden</label>
   <small class="h">Gut für ein Wand-Tablet. Zurück kommst du dann über die Knöpfe in der Kopfleiste oder über die Adresse.</small>
   <label for="nm">Name im Gruss</label><input type="text" id="nm" placeholder="zum Beispiel Anna" autocomplete="off">
@@ -408,7 +411,7 @@ function drawScenes(){
 }
 $('sc-add').onclick=()=>{scenes.push({l:'',i:'',c:'ON'});drawScenes()};
 let customs=[],media=[];
-const FIELDS=['nm','pt','al','we','tk','tn','tw','hb1l','hb1p','hb2l','hb2p','cols'],CHECKS=['newrp','auto','hdr','icons','sbar','nonav','sec'];
+const FIELDS=['nm','pt','al','we','tk','tn','tw','hb1l','hb1p','hb2l','hb2p','cols','pgicon'],CHECKS=['newrp','auto','hdr','icons','sbar','nonav','sec'];
 function saveState(){
  const f={},c={};FIELDS.forEach(k=>f[k]=$(k).value);CHECKS.forEach(k=>c[k]=$(k).checked);
  return{v:1,st,f,c,alColor,weColor,rooms:ROOMS,scenes,customs,media,widgets:widgetsUsed.map(x=>({w:x.w,full:x.full,vals:x.vals,extra:x.extra,params:x.params}))};
@@ -630,7 +633,7 @@ function model(){
 }
 function buildPage(){
  const lay=curLay(),label=$('pt').value.trim()||lay.name;
- return DG.page(mainUid(),label,DG.build(lay.id,model(),st.mode),Object.assign({sidebar:$('sbar').checked,dashboardgenerator:JSON.stringify(saveState())},$('nonav').checked?{hideNavbar:true,hideSidebarIcon:true}:{}));
+ return DG.page(mainUid(),label,DG.build(lay.id,model(),st.mode),Object.assign({sidebar:$('sbar').checked},$('pgicon').value.trim()?{icon:$('pgicon').value.trim()}:{},{dashboardgenerator:JSON.stringify(saveState())},$('nonav').checked?{hideNavbar:true,hideSidebarIcon:true}:{}));
 }
 function buildRoomPages(){
  const lay=curLay();if(lay.id==='raumseite')return [];
