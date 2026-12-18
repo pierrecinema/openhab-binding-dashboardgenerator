@@ -108,7 +108,8 @@ class JavaxWebServlet extends HttpServlet {
 
             @Override
             public String method() {
-                return req.getMethod();
+                String method = req.getMethod();
+                return method != null ? method : "GET";
             }
 
             @Override

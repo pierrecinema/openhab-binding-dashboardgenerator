@@ -74,8 +74,7 @@ public class ImageStore {
             return false;
         }
         try {
-            HttpRequest request = HttpRequest
-                    .newBuilder(URI.create("http://127.0.0.1:" + port + ADMIN_ONLY_PATH))
+            HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + ADMIN_ONLY_PATH))
                     .timeout(Duration.ofSeconds(5)).header("Authorization", authorization).GET().build();
             return client.send(request, HttpResponse.BodyHandlers.discarding()).statusCode() == 200;
         } catch (IOException | IllegalArgumentException e) {
