@@ -10,11 +10,11 @@ The page uses the login of the administrator who opened it, the same way Main UI
 2. Open the address shown in its channel **Generator Page**, for example `http://openhab:8080/dashboardgenerator/`, while logged in as administrator.
 3. Go through the five steps below. Nothing is created in openHAB until the last one.
 
-Status: version 0.8.0. See [docs/SPEZIFIKATION.md](docs/SPEZIFIKATION.md).
+Status: version 0.9.0. See [docs/SPEZIFIKATION.md](docs/SPEZIFIKATION.md).
 
 ### 1. Choose a layout
 
-Pick one of the 22 layouts. Every layout shows a preview image. An existing generated dashboard can be loaded from the list on top and changed.
+Pick one of the 42 layouts. Every layout shows a preview image. An existing generated dashboard can be loaded from the list on top and changed.
 
 <img src="docs/screenshots/schritt-1.png" width="480" alt="Step 1: choose a layout">
 
@@ -76,7 +76,7 @@ Step 4 shows the dashboard with all your tiles, items and pages before anything 
 
 ## Layouts
 
-The 22 layouts you can choose from in step 1. The same preview images are inside the JAR.
+The 42 layouts you can choose from in step 1. The same preview images are inside the JAR.
 
 ### 1. Ruhe
 
@@ -209,6 +209,126 @@ Für das Handy, hochkant, morgens
 Für das Handy, hochkant, nachts
 
 <img src="src/main/resources/web/previews/handynacht.png" width="240" alt="Handy Nacht">
+
+### 23. Swiss
+
+Riesige Zahl, Haarlinien, ein Rot
+
+<img src="src/main/resources/web/previews/swiss.png" width="480" alt="Swiss">
+
+### 24. Braun
+
+Warmes Grau, Drehregler, ein Orange
+
+<img src="src/main/resources/web/previews/braun.png" width="480" alt="Braun">
+
+### 25. Pads
+
+Nummerierte Pads in Mono-Schrift
+
+<img src="src/main/resources/web/previews/pads.png" width="480" alt="Pads">
+
+### 26. Punktmatrix
+
+Schwarz, Punktanzeige, ein roter Punkt
+
+<img src="src/main/resources/web/previews/punkt.png" width="480" alt="Punktmatrix">
+
+### 27. Zeitung
+
+Titelseite mit Spalten und Serifen
+
+<img src="src/main/resources/web/previews/zeitung.png" width="480" alt="Zeitung">
+
+### 28. Brutal
+
+Dicke Rahmen, hartes Gelb
+
+<img src="src/main/resources/web/previews/brutal.png" width="480" alt="Brutal">
+
+### 29. Bauhaus
+
+Kreis, Quadrat, Dreieck in Grundfarben
+
+<img src="src/main/resources/web/previews/bauhaus.png" width="480" alt="Bauhaus">
+
+### 30. Bauplan
+
+Grundriss in Linien auf Blau
+
+<img src="src/main/resources/web/previews/bauplan.png" width="480" alt="Bauplan">
+
+### 31. Instrument
+
+Skalen und feine Schrift auf Schwarz
+
+<img src="src/main/resources/web/previews/instrument.png" width="480" alt="Instrument">
+
+### 32. Wabi
+
+Papierton, Kreis, viel Leere
+
+<img src="src/main/resources/web/previews/wabi.png" width="480" alt="Wabi">
+
+### 33. Mid-Century
+
+Senf, Petrol, Rost, weiche Ecken
+
+<img src="src/main/resources/web/previews/midcentury.png" width="480" alt="Mid-Century">
+
+### 34. Abfahrtstafel
+
+Bahnhofs-Anzeige, Gelb auf Schwarz
+
+<img src="src/main/resources/web/previews/tafel.png" width="480" alt="Abfahrtstafel">
+
+### 35. Risograph
+
+Zwei Druckfarben auf Papier
+
+<img src="src/main/resources/web/previews/riso.png" width="480" alt="Risograph">
+
+### 36. Poster
+
+Riesige Schrift, an gefüllt, aus Umriss
+
+<img src="src/main/resources/web/previews/poster.png" width="480" alt="Poster">
+
+### 37. Hi-Fi
+
+Beleuchtete Zeigerinstrumente
+
+<img src="src/main/resources/web/previews/hifi.png" width="480" alt="Hi-Fi">
+
+### 38. Japandi
+
+Holz, Salbei, Lamellen
+
+<img src="src/main/resources/web/previews/japandi.png" width="480" alt="Japandi">
+
+### 39. Polaroid
+
+Raumfotos als Sofortbilder
+
+<img src="src/main/resources/web/previews/polaroid.png" width="480" alt="Polaroid">
+
+### 40. Memphis
+
+Bunte Formen, schwarze Konturen
+
+<img src="src/main/resources/web/previews/memphis.png" width="480" alt="Memphis">
+
+### 41. Datenblatt
+
+Nüchterne Tabelle mit Balken
+
+<img src="src/main/resources/web/previews/datenblatt.png" width="480" alt="Datenblatt">
+
+### 42. Terminal
+
+Bernstein auf Schwarz, Balken aus Zeichen
+
+<img src="src/main/resources/web/previews/terminal.png" width="480" alt="Terminal">
 
 ## Example dashboards
 

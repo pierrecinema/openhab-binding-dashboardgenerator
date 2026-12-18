@@ -568,7 +568,7 @@ function model(){
   const v=id=>+($(id).value)||0,set=r.set;
   const o={n:r.label,t:r.temp?tempE(r.temp):'',hum:hum?dispE(hum.name):'',h:HUES[k%HUES.length],img:r.img||'',
    s:ls.length?mapT(c,'n>0?n+(n===1?" Licht an":" Lichter an"):"Licht aus"'):rc.length?'='+ro+'?"Fenster offen":"Fenster zu"':'',
-   on:ls.length?'='+c+'>0':false,act:nav(r),lights:ls.map(n=>lightE(itemOf(n))),color:colorOf(r.color)||tc||null,
+   on:ls.length?'='+c+'>0':false,cnt:ls.length?'='+c:'=0',pct:ls.length?'=Math.round(100*'+c+'/'+ls.length+')':'=0',act:nav(r),lights:ls.map(n=>lightE(itemOf(n))),color:colorOf(r.color)||tc||null,
    sensors:its.filter(i=>(kindOf(i)==='sensor'||kindOf(i)==='klima')&&i.name!==r.temp&&(!hum||i.name!==hum.name)).slice(0,8).map(i=>i.type==='Contact'?{n:lab(i),v:'='+qi(i.name)+'.state==="OPEN"?"offen":"zu"',warn:'='+qi(i.name)+'.state==="OPEN"'}:{n:lab(i),v:dispE(i.name)}),
    media:mediaOf(rkey(r)).map(mediaE),back:{action:'navigate',actionPage:'page:'+home},uid:roomUid(r),own:!r.page&&hasPage(r)};
   if(set){o.set=set;o.soll=DG.J('Soll ',dispE(set));o.minus={action:'command',actionItem:set,actionCommand:"=''+("+numE(set)+'-0.5)'};o.plus={action:'command',actionItem:set,actionCommand:"=''+("+numE(set)+'+0.5)'};

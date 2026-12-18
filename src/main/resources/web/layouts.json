@@ -328,5 +328,305 @@
    "tile": "rgba(255,255,255,.08)",
    "ink": "#ffffff"
   }
+ },
+ {
+  "id": "swiss",
+  "nr": 23,
+  "name": "Swiss",
+  "desc": "Riesige Zahl, Haarlinien, ein Rot",
+  "archetype": "grid",
+  "greeting": false,
+  "scenes": true,
+  "base": "light",
+  "pal": {
+   "bg": "#ffffff",
+   "tile": "#ffffff",
+   "ink": "#111111"
+  }
+ },
+ {
+  "id": "braun",
+  "nr": 24,
+  "name": "Braun",
+  "desc": "Warmes Grau, Drehregler, ein Orange",
+  "archetype": "grid",
+  "greeting": false,
+  "scenes": true,
+  "base": "light",
+  "pal": {
+   "bg": "#e8e4db",
+   "tile": "#f7f5f0",
+   "ink": "#2b2926"
+  }
+ },
+ {
+  "id": "pads",
+  "nr": 25,
+  "name": "Pads",
+  "desc": "Nummerierte Pads in Mono-Schrift",
+  "archetype": "grid",
+  "greeting": false,
+  "scenes": true,
+  "base": "light",
+  "pal": {
+   "bg": "#e3e3e1",
+   "tile": "#f7f7f5",
+   "ink": "#111111"
+  }
+ },
+ {
+  "id": "punkt",
+  "nr": 26,
+  "name": "Punktmatrix",
+  "desc": "Schwarz, Punktanzeige, ein roter Punkt",
+  "archetype": "list",
+  "greeting": false,
+  "scenes": true,
+  "base": "dark",
+  "pal": {
+   "bg": "#000000",
+   "tile": "#0b0b0b",
+   "ink": "#ffffff"
+  }
+ },
+ {
+  "id": "zeitung",
+  "nr": 27,
+  "name": "Zeitung",
+  "desc": "Titelseite mit Spalten und Serifen",
+  "archetype": "list",
+  "greeting": false,
+  "scenes": true,
+  "base": "light",
+  "pal": {
+   "bg": "#f2ecdf",
+   "tile": "#f9f5ea",
+   "ink": "#1d1a16"
+  }
+ },
+ {
+  "id": "brutal",
+  "nr": 28,
+  "name": "Brutal",
+  "desc": "Dicke Rahmen, hartes Gelb",
+  "archetype": "grid",
+  "greeting": false,
+  "scenes": true,
+  "base": "light",
+  "pal": {
+   "bg": "#ffffff",
+   "tile": "#ffffff",
+   "ink": "#000000"
+  }
+ },
+ {
+  "id": "bauhaus",
+  "nr": 29,
+  "name": "Bauhaus",
+  "desc": "Kreis, Quadrat, Dreieck in Grundfarben",
+  "archetype": "grid",
+  "greeting": false,
+  "scenes": true,
+  "base": "light",
+  "pal": {
+   "bg": "#f1e8d4",
+   "tile": "#fbf5e6",
+   "ink": "#1a1a1a"
+  }
+ },
+ {
+  "id": "bauplan",
+  "nr": 30,
+  "name": "Bauplan",
+  "desc": "Grundriss in Linien auf Blau",
+  "archetype": "grid",
+  "greeting": false,
+  "scenes": true,
+  "base": "dark",
+  "pal": {
+   "bg": "#12304f",
+   "tile": "#0c2238",
+   "ink": "#b9d6f2"
+  }
+ },
+ {
+  "id": "instrument",
+  "nr": 31,
+  "name": "Instrument",
+  "desc": "Skalen und feine Schrift auf Schwarz",
+  "archetype": "list",
+  "greeting": false,
+  "scenes": true,
+  "base": "dark",
+  "pal": {
+   "bg": "#0d0d0d",
+   "tile": "#141414",
+   "ink": "#e8e8e8"
+  }
+ },
+ {
+  "id": "wabi",
+  "nr": 32,
+  "name": "Wabi",
+  "desc": "Papierton, Kreis, viel Leere",
+  "archetype": "list",
+  "greeting": false,
+  "scenes": true,
+  "base": "light",
+  "pal": {
+   "bg": "#ece7df",
+   "tile": "#f4f0e9",
+   "ink": "#3a362f"
+  }
+ },
+ {
+  "id": "midcentury",
+  "nr": 33,
+  "name": "Mid-Century",
+  "desc": "Senf, Petrol, Rost, weiche Ecken",
+  "archetype": "grid",
+  "greeting": false,
+  "scenes": true,
+  "base": "light",
+  "pal": {
+   "bg": "#f3e9d2",
+   "tile": "#eadbb8",
+   "ink": "#4a2f1d"
+  }
+ },
+ {
+  "id": "tafel",
+  "nr": 34,
+  "name": "Abfahrtstafel",
+  "desc": "Bahnhofs-Anzeige, Gelb auf Schwarz",
+  "archetype": "list",
+  "greeting": false,
+  "scenes": true,
+  "base": "dark",
+  "pal": {
+   "bg": "#101010",
+   "tile": "#1c1c1c",
+   "ink": "#ffcc00"
+  }
+ },
+ {
+  "id": "riso",
+  "nr": 35,
+  "name": "Risograph",
+  "desc": "Zwei Druckfarben auf Papier",
+  "archetype": "list",
+  "greeting": false,
+  "scenes": true,
+  "base": "light",
+  "pal": {
+   "bg": "#f6f1e7",
+   "tile": "#fbf7ee",
+   "ink": "#2a5bd7"
+  }
+ },
+ {
+  "id": "poster",
+  "nr": 36,
+  "name": "Poster",
+  "desc": "Riesige Schrift, an gefüllt, aus Umriss",
+  "archetype": "list",
+  "greeting": false,
+  "scenes": true,
+  "base": "light",
+  "pal": {
+   "bg": "#f4f4f0",
+   "tile": "#f4f4f0",
+   "ink": "#111111"
+  }
+ },
+ {
+  "id": "hifi",
+  "nr": 37,
+  "name": "Hi-Fi",
+  "desc": "Beleuchtete Zeigerinstrumente",
+  "archetype": "grid",
+  "greeting": false,
+  "scenes": true,
+  "base": "dark",
+  "pal": {
+   "bg": "#1d1b18",
+   "tile": "#2a2723",
+   "ink": "#d8d1c2"
+  }
+ },
+ {
+  "id": "japandi",
+  "nr": 38,
+  "name": "Japandi",
+  "desc": "Holz, Salbei, Lamellen",
+  "archetype": "grid",
+  "greeting": false,
+  "scenes": true,
+  "base": "light",
+  "pal": {
+   "bg": "#e9e4d8",
+   "tile": "#f3efe4",
+   "ink": "#3b3a33"
+  }
+ },
+ {
+  "id": "polaroid",
+  "nr": 39,
+  "name": "Polaroid",
+  "desc": "Raumfotos als Sofortbilder",
+  "archetype": "photo",
+  "greeting": false,
+  "scenes": true,
+  "base": "light",
+  "pal": {
+   "bg": "#d9d2c4",
+   "tile": "#fbfbf8",
+   "ink": "#2a2a2a"
+  }
+ },
+ {
+  "id": "memphis",
+  "nr": 40,
+  "name": "Memphis",
+  "desc": "Bunte Formen, schwarze Konturen",
+  "archetype": "grid",
+  "greeting": false,
+  "scenes": true,
+  "base": "light",
+  "pal": {
+   "bg": "#fff7e6",
+   "tile": "#ffffff",
+   "ink": "#111111"
+  }
+ },
+ {
+  "id": "datenblatt",
+  "nr": 41,
+  "name": "Datenblatt",
+  "desc": "Nüchterne Tabelle mit Balken",
+  "archetype": "list",
+  "greeting": false,
+  "scenes": true,
+  "base": "light",
+  "pal": {
+   "bg": "#fafafa",
+   "tile": "#ffffff",
+   "ink": "#1a1a1a"
+  }
+ },
+ {
+  "id": "terminal",
+  "nr": 42,
+  "name": "Terminal",
+  "desc": "Bernstein auf Schwarz, Balken aus Zeichen",
+  "archetype": "list",
+  "greeting": false,
+  "scenes": true,
+  "base": "dark",
+  "pal": {
+   "bg": "#120c00",
+   "tile": "#1d1300",
+   "ink": "#ffb000"
+  }
  }
 ]
