@@ -6,6 +6,8 @@ Build modular Main UI dashboards by clicking together layouts from small preview
 Everything is inside the binding JAR: nothing else to download or install, and no API token is needed.
 The page uses the login of the administrator who opened it, the same way Main UI does.
 
+![Dashboard made with the generator](docs/screenshots/zuhause.webp)
+
 ## Use
 
 1. Install the binding (JAR in `addons`, or from the Marketplace) and add the thing **Dashboard Generator**.
