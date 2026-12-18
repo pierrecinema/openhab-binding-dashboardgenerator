@@ -84,7 +84,12 @@ a{color:#0a58ca}
  <h2>1 Layout wählen <small class="h" id="lcount"></small></h2>
  <div class="card" id="editbox" style="display:none;margin-bottom:12px"><label for="edit" style="margin-top:0">Bestehendes Dashboard weiter bearbeiten</label>
   <div style="display:flex;gap:8px"><select id="edit" style="flex:1"></select><button type="button" id="edit-go">Laden</button></div>
-  <small class="h">Lädt alle Einstellungen eines Dashboards, das mit dem Generator erstellt wurde. Danach änderst du, was du willst, und ersetzt die Seite.</small></div>
+  <small class="h">Lädt alle Einstellungen eines Dashboards, das mit dem Generator erstellt wurde. Danach änderst du oder ergänzt, was du willst, und ersetzt die Seite.</small>
+  <div id="editinfo" style="display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:#f1efe9">
+   <b id="editname"></b>
+   <label style="display:flex;gap:10px;align-items:center;font-weight:600;margin:8px 0 0"><input type="checkbox" id="keepuid" checked style="width:22px;height:22px"> Diese Seite ersetzen (gleiche Kennung)</label>
+   <small class="h">Ausschalten, um daraus eine neue, zusätzliche Seite zu machen. Die bisherige bleibt dann unverändert.</small>
+   <div style="margin-top:8px"><button type="button" id="edit-new">Neu beginnen</button></div></div></div>
  <div class="gal" id="gal"></div>
 
  <h2>2 Einstellungen</h2>
@@ -365,7 +370,10 @@ $('ar-add').onclick=()=>{
 $('edit-go').onclick=async()=>{const u=$('edit').value;if(!u)return;const r=await api('GET','/rest/ui/components/ui:page/'+u);
  let o=null;try{o=JSON.parse(r.data.config.dashboardgenerator)}catch(e){}
  if(!r.ok||!loadState(o)){msg('Die Einstellungen dieser Seite konnten nicht geladen werden.','er');return}
- msg('Einstellungen von <b>'+esc(u)+'</b> geladen. Ändere, was du willst, und ersetze danach die Seite.','ok')};
+ editUid=u;$('keepuid').checked=true;$('editname').textContent='Du bearbeitest: '+((r.data.config&&r.data.config.label)||u)+' ('+u+')';$('editinfo').style.display='';
+ const nw=ROOMS.filter(x=>x.added).length;ROOMS.forEach(x=>{delete x.added});
+ msg('Einstellungen von <b>'+esc(u)+'</b> geladen.'+(nw?' '+nw+' neue Räume aus openHAB sind unten in Schritt 3 dazugekommen (nicht angehakt).':'')+' Ändere oder ergänze, was du willst, und ersetze danach die Seite.','ok');schedulePreview()};
+$('edit-new').onclick=()=>{editUid='';$('editinfo').style.display='none';msg('Neu begonnen. Beim Erstellen entsteht eine neue Seite.','ok')};
 const UPERR={forbidden:'Nicht erlaubt. Als Administrator anmelden oder bei Schritt 5 einen Token eintragen.',type:'Nur JPEG, PNG oder WebP.','too-large':'Das Bild ist zu gross.',write:'Der Server konnte das Bild nicht speichern.'};
 function shrink(file){
  return new Promise((ok,no)=>{
@@ -420,7 +428,7 @@ function loadState(o){
  if(!o||o.v!==1)return false;
  Object.assign(st,o.st||{});(o.rooms||[]).forEach(r=>{if(r.page&&!r.custom&&r.auto===undefined)r.auto=true});FIELDS.forEach(k=>{if(o.f&&o.f[k]!==undefined)$(k).value=o.f[k]});CHECKS.forEach(k=>{if(o.c&&o.c[k]!==undefined)$(k).checked=o.c[k]});
  $('pt').dataset.edited='1';alColor=o.alColor||'';weColor=o.weColor||'';
- ROOMS=o.rooms||ROOMS;scenes=o.scenes||scenes;customs=o.customs||[];media=o.media||[];widgetsUsed=o.widgets||[];
+ const cur=ROOMS;ROOMS=o.rooms||ROOMS;cur.forEach(m=>{if(!m.custom&&m.name&&!ROOMS.some(r=>r.name===m.name))ROOMS.push(Object.assign({},m,{use:false,added:true}))});scenes=o.scenes||scenes;customs=o.customs||[];media=o.media||[];widgetsUsed=o.widgets||[];
  draw();drawRooms();drawScenes();drawCustoms();drawMedia();drawWidgets();drawSw();drawPreview();return true;
 }
 const rkey=r=>r.name||r.label;
@@ -503,7 +511,8 @@ function layoutCtx(){
  const style={background:p.bg,color:p.ink,borderRadius:'24px'};
  return{lay,p,a,W,dbl,SW,tileStyle,style};
 }
-function mainUid(){const lay=LAY.find(l=>l.id===st.lay);return 'gen_'+slug(lay.id+'_'+($('pt').value.trim()||lay.name))}
+let editUid='';
+function mainUid(){if(editUid&&$('keepuid').checked)return editUid;const lay=LAY.find(l=>l.id===st.lay);return 'gen_'+slug(lay.id+'_'+($('pt').value.trim()||lay.name))}
 const pageUid=v=>{const m=/\(([^()]+)\)\s*$/.exec(v||'');return m?m[1]:((PAGES.find(p=>p.uid===(v||'').trim())||{}).uid||'')};
 const roomUid=r=>mainUid()+'_'+(slug(r.label)||'raum');
 const OFFC='#ff8a5c',OFFT='#3a1004';

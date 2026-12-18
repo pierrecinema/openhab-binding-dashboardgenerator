@@ -12,11 +12,11 @@ The page uses the login of the administrator who opened it, the same way Main UI
 2. Open the address shown in its channel **Generator Page**, for example `http://openhab:8080/dashboardgenerator/`, while logged in as administrator.
 3. Go through the five steps below. Nothing is created in openHAB until the last one.
 
-Status: version 0.10.1. See [docs/SPEZIFIKATION.md](docs/SPEZIFIKATION.md).
+Status: version 1.0.0. See [docs/SPEZIFIKATION.md](docs/SPEZIFIKATION.md).
 
 ### 1. Choose a layout
 
-Pick one of the 42 layouts. Every layout shows a preview image. An existing generated dashboard can be loaded from the list on top and changed.
+Pick one of the 42 layouts. Every layout shows a preview image. A dashboard you made before can be loaded from the list on top: all settings come back, rooms that are new in openHAB are added (not ticked), and you change or extend what you want. By default the same page is replaced; switch that off to save it as a new page, or press "Neu beginnen" to start fresh.
 
 <img src="docs/screenshots/schritt-1.png" width="480" alt="Step 1: choose a layout">
 
