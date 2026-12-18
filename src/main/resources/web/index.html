@@ -259,10 +259,11 @@ function kindOf(it){
  if(/^Number|^String|^DateTime/.test(t))return 'sensor';
  return 'andere';
 }
+const isTech=i=>/batter|zuletzt|last ?seen|aktualisier|update|signal|rssi|lqi|link ?quality|manipul|tamper|sabotage|niedrig|low ?bat|dauer|firmware|version|online|erreichbar|reachable|uptime|betriebszeit|voltage|spannung|config|konfig|status ?code|error|fehler|identify|dynamics|dynamik|alert|effekt|effect|scene ?id/i.test(lab(i)+' '+i.name);
 const isSetItem=i=>/^Number/.test(i.type||'')&&/soll|set.?temp|setpoint|target/i.test(lab(i)+' '+i.name);
 function modelItems(r){
  if(!r.name)return [];
- return ITEMS.filter(i=>i.type!=='Group'&&locOf(i)===r.name&&i.name!==r.temp&&i.name!==r.set&&!isSetItem(i)).slice(0,60).map(i=>i.name);
+ return ITEMS.filter(i=>i.type!=='Group'&&locOf(i)===r.name&&i.name!==r.temp&&i.name!==r.set&&!isSetItem(i)&&!isTech(i)).slice(0,24).map(i=>i.name);
 }
 const roomItems=r=>(r.items||[]).length?r.items:($('auto').checked&&!r.page?modelItems(r):[]);
 const lab=i=>(i.label||i.name);
