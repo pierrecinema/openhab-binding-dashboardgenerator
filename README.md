@@ -12,6 +12,142 @@ The page uses the login of the administrator who opened it, the same way Main UI
 
 Status: version 0.3.0. See [docs/SPEZIFIKATION.md](docs/SPEZIFIKATION.md).
 
+## Layouts
+
+The 22 layouts you can choose from in step 1. The same preview images are inside the JAR.
+
+### 1. Ruhe
+
+Hell, ruhig, Räume nach Stockwerk
+
+<img src="src/main/resources/web/previews/ruhe.png" width="480" alt="Ruhe">
+
+### 2. Grundriss
+
+Räume als Plan, Auswahl rechts
+
+<img src="src/main/resources/web/previews/grundriss.png" width="480" alt="Grundriss">
+
+### 3. Szenen zuerst
+
+Begrüssung und grosse Szenen
+
+<img src="src/main/resources/web/previews/szenen.png" width="480" alt="Szenen zuerst">
+
+### 4. Raumseite
+
+Foto-Kopf, Räume als Reiter
+
+<img src="src/main/resources/web/previews/raumseite.png" width="480" alt="Raumseite">
+
+### 5. Medien dunkel
+
+Musik und Fernseher im Mittelpunkt
+
+<img src="src/main/resources/web/previews/medien.png" width="480" alt="Medien dunkel">
+
+### 6. Bento-Raster
+
+Gemischte Karten wie ein Mosaik
+
+<img src="src/main/resources/web/previews/bento.png" width="480" alt="Bento-Raster">
+
+### 7. Ruhige Zentrale
+
+Zeigt nur, was Aufmerksamkeit braucht
+
+<img src="src/main/resources/web/previews/zentrale.png" width="480" alt="Ruhige Zentrale">
+
+### 8. Wandtablet
+
+Fest montiert, grosse Flächen
+
+<img src="src/main/resources/web/previews/wandtablet.png" width="480" alt="Wandtablet">
+
+### 9. Editorial
+
+Magazin-Look mit Serifenschrift
+
+<img src="src/main/resources/web/previews/editorial.png" width="480" alt="Editorial">
+
+### 10. Haus-Schnitt
+
+Das Haus als Querschnitt
+
+<img src="src/main/resources/web/previews/hausschnitt.png" width="480" alt="Haus-Schnitt">
+
+### 11. Morgen
+
+Warme Begrüssung am Morgen
+
+<img src="src/main/resources/web/previews/morgen.png" width="480" alt="Morgen">
+
+### 12. Tag
+
+Hell und luftig am Tag
+
+<img src="src/main/resources/web/previews/tag.png" width="480" alt="Tag">
+
+### 13. Abend
+
+Dunkle Dämmerung, Glas-Kacheln
+
+<img src="src/main/resources/web/previews/abend.png" width="480" alt="Abend">
+
+### 14. Nacht
+
+Sehr dunkel, nur das Nötigste
+
+<img src="src/main/resources/web/previews/nacht.png" width="480" alt="Nacht">
+
+### 15. Wetter im Kopf
+
+Wetter gross neben der Begrüssung
+
+<img src="src/main/resources/web/previews/wetter.png" width="480" alt="Wetter im Kopf">
+
+### 16. Minimal gross
+
+Sehr wenig, sehr gross
+
+<img src="src/main/resources/web/previews/minimal.png" width="480" alt="Minimal gross">
+
+### 17. Zweispaltig
+
+Links Gruss, rechts Räume
+
+<img src="src/main/resources/web/previews/zweispaltig.png" width="480" alt="Zweispaltig">
+
+### 18. Jetzt aktiv
+
+Zeigt, was gerade läuft
+
+<img src="src/main/resources/web/previews/aktiv.png" width="480" alt="Jetzt aktiv">
+
+### 19. Foto-Kacheln
+
+Jeder Raum als Foto
+
+<img src="src/main/resources/web/previews/foto.png" width="480" alt="Foto-Kacheln">
+
+### 20. Foto gross + klein
+
+Aktueller Raum gross, andere klein
+
+<img src="src/main/resources/web/previews/fotogross.png" width="480" alt="Foto gross + klein">
+
+### 21. Handy Morgen
+
+Für das Handy, hochkant, morgens
+
+<img src="src/main/resources/web/previews/handymorgen.png" width="240" alt="Handy Morgen">
+
+### 22. Handy Nacht
+
+Für das Handy, hochkant, nachts
+
+<img src="src/main/resources/web/previews/handynacht.png" width="240" alt="Handy Nacht">
+
 ## Example dashboards
 
 Dashboards built with the same style (these screens are not inside the JAR).
