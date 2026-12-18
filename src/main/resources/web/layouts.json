@@ -1,0 +1,222 @@
+[
+ {
+  "id": "ruhe",
+  "nr": 1,
+  "name": "Ruhe",
+  "desc": "Hell, ruhig, Räume nach Stockwerk",
+  "archetype": "grid",
+  "greeting": false,
+  "scenes": true,
+  "base": "light"
+ },
+ {
+  "id": "grundriss",
+  "nr": 2,
+  "name": "Grundriss",
+  "desc": "Räume als Plan, Auswahl rechts",
+  "archetype": "plan",
+  "greeting": false,
+  "scenes": false,
+  "base": "dark"
+ },
+ {
+  "id": "szenen",
+  "nr": 3,
+  "name": "Szenen zuerst",
+  "desc": "Begrüssung und grosse Szenen",
+  "archetype": "hero",
+  "greeting": true,
+  "scenes": true,
+  "base": "dark"
+ },
+ {
+  "id": "raumseite",
+  "nr": 4,
+  "name": "Raumseite",
+  "desc": "Foto-Kopf, Räume als Reiter",
+  "archetype": "tabs",
+  "greeting": false,
+  "scenes": false,
+  "base": "light"
+ },
+ {
+  "id": "medien",
+  "nr": 5,
+  "name": "Medien dunkel",
+  "desc": "Musik und Fernseher im Mittelpunkt",
+  "archetype": "media",
+  "greeting": false,
+  "scenes": false,
+  "base": "dark"
+ },
+ {
+  "id": "bento",
+  "nr": 6,
+  "name": "Bento-Raster",
+  "desc": "Gemischte Karten wie ein Mosaik",
+  "archetype": "bento",
+  "greeting": false,
+  "scenes": false,
+  "base": "light"
+ },
+ {
+  "id": "zentrale",
+  "nr": 7,
+  "name": "Ruhige Zentrale",
+  "desc": "Zeigt nur, was Aufmerksamkeit braucht",
+  "archetype": "alert",
+  "greeting": false,
+  "scenes": false,
+  "base": "light"
+ },
+ {
+  "id": "wandtablet",
+  "nr": 8,
+  "name": "Wandtablet",
+  "desc": "Fest montiert, grosse Flächen",
+  "archetype": "side",
+  "greeting": false,
+  "scenes": false,
+  "base": "dark"
+ },
+ {
+  "id": "editorial",
+  "nr": 9,
+  "name": "Editorial",
+  "desc": "Magazin-Look mit Serifenschrift",
+  "archetype": "list",
+  "greeting": false,
+  "scenes": false,
+  "base": "light"
+ },
+ {
+  "id": "hausschnitt",
+  "nr": 10,
+  "name": "Haus-Schnitt",
+  "desc": "Das Haus als Querschnitt",
+  "archetype": "floors",
+  "greeting": false,
+  "scenes": false,
+  "base": "light"
+ },
+ {
+  "id": "morgen",
+  "nr": 11,
+  "name": "Morgen",
+  "desc": "Warme Begrüssung am Morgen",
+  "archetype": "hero",
+  "greeting": true,
+  "scenes": true,
+  "base": "light"
+ },
+ {
+  "id": "tag",
+  "nr": 12,
+  "name": "Tag",
+  "desc": "Hell und luftig am Tag",
+  "archetype": "hero",
+  "greeting": true,
+  "scenes": true,
+  "base": "light"
+ },
+ {
+  "id": "abend",
+  "nr": 13,
+  "name": "Abend",
+  "desc": "Dunkle Dämmerung, Glas-Kacheln",
+  "archetype": "hero",
+  "greeting": true,
+  "scenes": true,
+  "base": "dark"
+ },
+ {
+  "id": "nacht",
+  "nr": 14,
+  "name": "Nacht",
+  "desc": "Sehr dunkel, nur das Nötigste",
+  "archetype": "hero",
+  "greeting": true,
+  "scenes": false,
+  "base": "dark"
+ },
+ {
+  "id": "wetter",
+  "nr": 15,
+  "name": "Wetter im Kopf",
+  "desc": "Wetter gross neben der Begrüssung",
+  "archetype": "weather",
+  "greeting": true,
+  "scenes": true,
+  "base": "light"
+ },
+ {
+  "id": "minimal",
+  "nr": 16,
+  "name": "Minimal gross",
+  "desc": "Sehr wenig, sehr gross",
+  "archetype": "list",
+  "greeting": true,
+  "scenes": true,
+  "base": "light"
+ },
+ {
+  "id": "zweispaltig",
+  "nr": 17,
+  "name": "Zweispaltig",
+  "desc": "Links Gruss, rechts Räume",
+  "archetype": "two",
+  "greeting": true,
+  "scenes": true,
+  "base": "light"
+ },
+ {
+  "id": "aktiv",
+  "nr": 18,
+  "name": "Jetzt aktiv",
+  "desc": "Zeigt, was gerade läuft",
+  "archetype": "active",
+  "greeting": true,
+  "scenes": false,
+  "base": "light"
+ },
+ {
+  "id": "foto",
+  "nr": 19,
+  "name": "Foto-Kacheln",
+  "desc": "Jeder Raum als Foto",
+  "archetype": "photo",
+  "greeting": true,
+  "scenes": false,
+  "base": "light"
+ },
+ {
+  "id": "fotogross",
+  "nr": 20,
+  "name": "Foto gross + klein",
+  "desc": "Aktueller Raum gross, andere klein",
+  "archetype": "photobig",
+  "greeting": true,
+  "scenes": false,
+  "base": "dark"
+ },
+ {
+  "id": "handymorgen",
+  "nr": 21,
+  "name": "Handy Morgen",
+  "desc": "Für das Handy, hochkant, morgens",
+  "archetype": "hero",
+  "greeting": true,
+  "scenes": true,
+  "base": "light"
+ },
+ {
+  "id": "handynacht",
+  "nr": 22,
+  "name": "Handy Nacht",
+  "desc": "Für das Handy, hochkant, nachts",
+  "archetype": "hero",
+  "greeting": true,
+  "scenes": false,
+  "base": "dark"
+ }
+]

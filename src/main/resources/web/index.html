@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Dashboard Generator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#eceae5;color:#1c1c1e}
+header{background:#1c1c1e;color:#fff;padding:14px 22px;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+header h1{margin:0;font-size:20px}header span{opacity:.7;font-size:14px}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+h2{margin:26px 0 10px;font-size:18px}
+.steps{display:flex;gap:8px;flex-wrap:wrap}
+.steps b{padding:6px 12px;border-radius:99px;background:#fff;font-size:13px;color:#6b6762}
+.steps b.on{background:#1c1c1e;color:#fff}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.lay{background:#fff;border:2px solid transparent;border-radius:14px;padding:8px;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.lay img{width:100%;display:block;border-radius:8px;aspect-ratio:200/130}
+.lay b{display:block;margin-top:6px;font-size:14px}.lay small{color:#6b6762;font-size:12px;line-height:1.3;display:block}
+.lay[aria-pressed=true]{border-color:#1c1c1e}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+input[type=text],input[type=password],select{width:100%;min-height:44px;border:1.5px solid #d4d1c9;border-radius:10px;padding:8px 12px;font:inherit;background:#fff}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{min-height:44px;padding:0 16px;border:1.5px solid #d4d1c9;border-radius:10px;background:#fff;font:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:#1c1c1e;color:#fff;border-color:#1c1c1e}
+.room{display:grid;grid-template-columns:28px 1fr 1fr;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #eee}
+.room:first-child{border-top:0}
+@media(max-width:640px){.room{grid-template-columns:28px 1fr}.room input{grid-column:2}}
+.go{min-height:48px;padding:0 22px;border:0;border-radius:12px;background:#1c1c1e;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.go.sec{background:#fff;color:#1c1c1e;border:1.5px solid #1c1c1e}
+.msg{margin-top:12px;white-space:pre-wrap;word-break:break-word}.ok{color:#1d7a46}.er{color:#b3261e}
+small.h{color:#6b6762;font-size:12.5px}
+a{color:#0a58ca}
+</style>
+</head>
+<body>
+<header><h1>Dashboard Generator</h1><span>Layout anklicken, Angaben prüfen, Seite erstellen</span></header>
+<main>
+ <div class="steps"><b class="on">1 Layout</b><b class="on">2 Einstellungen</b><b class="on">3 Räume und Module</b><b class="on">4 Erstellen</b></div>
+
+ <h2>1 Layout wählen <small class="h" id="lcount"></small></h2>
+ <div class="gal" id="gal"></div>
+
+ <h2>2 Einstellungen</h2>
+ <div class="card">
+  <label>Gerät</label><div class="seg" id="dev"></div>
+  <label>Darstellung</label><div class="seg" id="mode"></div>
+  <small class="h">«Automatisch» folgt dem Hell/Dunkel-Schalter von openHAB.</small>
+  <label for="nm">Name im Gruss</label><input type="text" id="nm" placeholder="zum Beispiel Anna" autocomplete="off">
+  <label for="pt">Name der Seite</label><input type="text" id="pt" autocomplete="off">
+ </div>
+
+ <h2>3 Räume und Module</h2>
+ <div class="card"><b>Räume</b> <small class="h">aus dem semantischen Modell von openHAB. Temperatur-Item wird gesucht und kann geändert werden.</small>
+  <div id="rooms" style="margin-top:8px"><small class="h">Lade …</small></div></div>
+ <div class="card" id="mods">
+  <b>Szenen</b> <small class="h">Schalter, die einen Befehl senden. Leer lassen, wenn du keine willst.</small>
+  <div id="scenes"></div>
+  <label for="al">Alarm- oder Sicherheits-Item (nur Anzeige)</label><input type="text" id="al" list="dl-all" placeholder="Item suchen" autocomplete="off">
+  <label for="we">Aussentemperatur-Item</label><input type="text" id="we" list="dl-num" placeholder="Item suchen" autocomplete="off">
+ </div>
+ <datalist id="dl-all"></datalist><datalist id="dl-num"></datalist><datalist id="dl-sw"></datalist>
+
+ <h2>4 Erstellen</h2>
+ <div class="card">
+  <small class="h">Die Seite wird direkt in openHAB angelegt. Du musst als Administrator angemeldet sein. Eine bestehende Seite wird nur nach Rückfrage ersetzt.</small>
+  <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap">
+   <button class="go" id="make">Seite in openHAB erstellen</button>
+   <button class="go sec" id="check">Anmeldung prüfen</button>
+  </div>
+  <details style="margin-top:10px"><summary>Anmeldung klappt nicht automatisch?</summary>
+   <label for="tok">API-Token (nur in diesem Tab, wird nicht gespeichert)</label><input type="password" id="tok" autocomplete="off" spellcheck="false">
+  </details>
+  <div class="msg" id="msg" role="status" aria-live="polite"></div>
+ </div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const slug=x=>x.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
+const DEV={tablet:['Tablet',3],handy:['Handy',2],browser:['Browser',4]};
+const MODES=[['layout','Wie im Layout'],['hell','Hell'],['dunkel','Dunkel'],['auto','Automatisch']];
+let LAY=[],ITEMS=[],PAGES=[],ROOMS=[];
+let st={lay:'ruhe',dev:'tablet',mode:'layout'};
+let accessToken=null;
+
+/* ---------- Anmeldung: wie Main UI, ohne dass etwas eingetippt werden muss ---------- */
+async function getToken(){
+ const manual=$('tok').value.trim();
+ if(manual)return manual;
+ if(accessToken)return accessToken;
+ const rt=localStorage.getItem('openhab.ui:refreshToken');
+ if(!rt)return null;
+ for(const cid of [location.origin,location.origin+'/']){
+  try{
+   const r=await fetch('/rest/auth/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+     body:new URLSearchParams({grant_type:'refresh_token',refresh_token:rt,client_id:cid})});
+   if(r.ok){const j=await r.json();accessToken=j.access_token;return accessToken}
+  }catch(e){}
+ }
+ return null;
+}
+async function api(method,path,body){
+ const h={Accept:'application/json'};const t=await getToken();
+ if(t)h.Authorization='Bearer '+t;
+ if(body!==undefined)h['Content-Type']='application/json';
+ const r=await fetch(path,{method,headers:h,body:body===undefined?undefined:JSON.stringify(body)});
+ const tx=await r.text();let data=null;try{data=tx?JSON.parse(tx):null}catch(e){data=tx}
+ return{ok:r.ok,status:r.status,data};
+}
+const msg=(h,c)=>{$('msg').innerHTML='<span class="'+(c||'')+'">'+h+'</span>'};
+const why=r=>r.status===401?'Nicht angemeldet. Als Administrator in openHAB anmelden oder unten einen API-Token eintragen.':r.status===403?'Dafür sind Administratorrechte nötig.':'Fehler '+r.status;
+
+/* ---------- Daten aus openHAB ---------- */
+const sem=i=>(i.metadata&&i.metadata.semantics)||{};
+const lab=i=>(i.label||i.name);
+function opt(i){return '<option value="'+esc(lab(i)+' ('+i.name+')')+'">'}
+const nameOf=v=>{const m=/\(([^()]+)\)\s*$/.exec(v||'');return m?m[1]:(ITEMS.find(i=>i.name===(v||'').trim())||{}).name||''};
+async function load(){
+ const [it,pg]=await Promise.all([api('GET','/rest/items?metadata=semantics&fields=name,label,type,metadata,tags'),api('GET','/rest/ui/components/ui:page')]);
+ if(!it.ok){$('rooms').innerHTML='<span class="er">'+why(it)+'</span>';return}
+ ITEMS=it.data;PAGES=pg.ok?pg.data:[];
+ $('dl-all').innerHTML=ITEMS.map(opt).join('');
+ $('dl-num').innerHTML=ITEMS.filter(i=>/^Number/.test(i.type)).map(opt).join('');
+ $('dl-sw').innerHTML=ITEMS.filter(i=>/^(Switch|Dimmer|String|Number)/.test(i.type)).map(opt).join('');
+ const locs=ITEMS.filter(i=>/^Location_Indoor_Room/.test(sem(i).value||''));
+ ROOMS=locs.map(l=>{
+  const t=ITEMS.find(i=>sem(i).config&&sem(i).config.hasLocation===l.name&&/Temperature/.test(sem(i).value||''));
+  const pgm=PAGES.find(p=>p.config&&p.config.label===lab(l));
+  return{name:l.name,label:lab(l),temp:t?t.name:'',page:pgm?pgm.uid:'',use:true,tl:t?lab(t)+' ('+t.name+')':''};
+ });
+ drawRooms();
+}
+function drawRooms(){
+ if(!ROOMS.length){$('rooms').innerHTML='<span class="er">Keine Räume im semantischen Modell gefunden. Lege in openHAB unter Modell Räume (Location) an.</span>';return}
+ $('rooms').innerHTML=ROOMS.map((r,i)=>'<div class="room"><input type="checkbox" data-u="'+i+'" '+(r.use?'checked':'')+' aria-label="'+esc(r.label)+' verwenden"><b>'+esc(r.label)+'</b><input type="text" data-t="'+i+'" list="dl-num" value="'+esc(r.tl)+'" placeholder="Temperatur-Item suchen" aria-label="Temperatur-Item für '+esc(r.label)+'" autocomplete="off"></div>').join('');
+}
+$('rooms').addEventListener('change',e=>{const u=e.target.dataset.u,t=e.target.dataset.t;if(u!==undefined)ROOMS[u].use=e.target.checked;if(t!==undefined){ROOMS[t].tl=e.target.value;ROOMS[t].temp=nameOf(e.target.value)}});
+let scenes=[{l:'',i:'',c:'ON'},{l:'',i:'',c:'ON'},{l:'',i:'',c:'ON'}];
+function drawScenes(){
+ $('scenes').innerHTML=scenes.map((s,i)=>'<div class="room" style="grid-template-columns:1fr 1fr 90px"><input type="text" data-sl="'+i+'" value="'+esc(s.l)+'" placeholder="Name, z. B. Kino"><input type="text" data-si="'+i+'" list="dl-sw" value="'+esc(s.i)+'" placeholder="Item suchen" autocomplete="off"><input type="text" data-sc="'+i+'" value="'+esc(s.c)+'" aria-label="Befehl"></div>').join('');
+}
+$('scenes').addEventListener('change',e=>{const d=e.target.dataset;if(d.sl!==undefined)scenes[d.sl].l=e.target.value;if(d.si!==undefined)scenes[d.si].i=e.target.value;if(d.sc!==undefined)scenes[d.sc].c=e.target.value});
+
+/* ---------- Oberfläche ---------- */
+function draw(){
+ $('gal').innerHTML=LAY.map(l=>'<button class="lay" data-l="'+l.id+'" aria-pressed="'+(l.id===st.lay)+'"><img src="previews/'+l.id+'.svg" alt="" loading="lazy"><b>'+l.nr+'. '+esc(l.name)+'</b><small>'+esc(l.desc)+'</small></button>').join('');
+ $('dev').innerHTML=Object.keys(DEV).map(k=>'<button data-d="'+k+'" aria-pressed="'+(k===st.dev)+'">'+DEV[k][0]+'</button>').join('');
+ $('mode').innerHTML=MODES.map(m=>'<button data-m="'+m[0]+'" aria-pressed="'+(m[0]===st.mode)+'">'+m[1]+'</button>').join('');
+ $('lcount').textContent='('+LAY.length+')';
+}
+$('gal').onclick=e=>{const b=e.target.closest('.lay');if(b){st.lay=b.dataset.l;const l=LAY.find(x=>x.id===st.lay);if(!$('pt').dataset.edited)$('pt').value=l.name;draw()}};
+$('dev').onclick=e=>{const b=e.target.closest('button');if(b){st.dev=b.dataset.d;draw()}};
+$('mode').onclick=e=>{const b=e.target.closest('button');if(b){st.mode=b.dataset.m;draw()}};
+$('pt').oninput=()=>{$('pt').dataset.edited='1'};
+
+/* ---------- Seite bauen ---------- */
+function palette(base,mode){
+ if(mode==='auto')return{bg:'var(--f7-page-bg-color)',tile:'var(--f7-card-bg-color)',ink:'var(--f7-text-color)'};
+ const d=(mode==='layout'?base:mode==='hell'?'light':'dark')==='dark';
+ return d?{bg:'#1c1f2b',tile:'#394056',ink:'#ffffff'}:{bg:'#f2f2f5',tile:'#ffffff',ink:'#1c1c1e'};
+}
+const col=(w,kids)=>({component:'oh-grid-col',config:{width:String(w),medium:String(w),large:String(w)},slots:{default:kids}});
+const row=cols=>({component:'oh-grid-row',config:{},slots:{default:cols}});
+function buildPage(){
+ const lay=LAY.find(l=>l.id===st.lay),p=palette(lay.base,st.mode),dev=DEV[st.dev];
+ let c=dev[1];const a=lay.archetype;
+ if(a==='list')c=1;else if(a==='bento'||a==='photo'||a==='photobig')c=Math.max(2,c);
+ const w=12/c;
+ const tileStyle=h=>({background:p.tile,color:p.ink,borderRadius:'22px',minHeight:h||'110px'});
+ const rooms=ROOMS.filter(r=>r.use);
+ const tiles=rooms.map((r,i)=>col(Math.min(12,(a==='bento'&&i===0?w*2:w)),[{component:'oh-label-card',config:Object.assign({title:r.label,
+   style:tileStyle(a==='photo'||a==='photobig'?'150px':a==='list'?'72px':undefined)},r.temp?{item:r.temp}:{},r.page?{action:'navigate',actionPage:'page:'+r.page}:{}),slots:{}}]));
+ const blocks=[];
+ const style={background:p.bg,color:p.ink,borderRadius:'24px'};
+ if(lay.greeting)blocks.push({component:'oh-block',config:{title:'Hallo'+($('nm').value.trim()?' '+$('nm').value.trim():''),style},slots:{default:[]}});
+ const sc=scenes.filter(s=>s.l&&nameOf(s.i)).map(s=>col(String(Math.max(3,12/Math.max(1,Math.min(4,scenes.filter(x=>x.l&&nameOf(x.i)).length)))),[{component:'oh-button',config:{text:s.l,fill:true,action:'command',actionItem:nameOf(s.i),actionCommand:s.c||'ON'},slots:{}}]));
+ if(sc.length&&lay.scenes)blocks.push({component:'oh-block',config:{style},slots:{default:[row(sc)]}});
+ const extra=[];
+ const al=nameOf($('al').value),we=nameOf($('we').value);
+ if(al)extra.push(col(w,[{component:'oh-label-card',config:{title:'Sicherheit',item:al,style:tileStyle()},slots:{}}]));
+ if(we)extra.push(col(w,[{component:'oh-label-card',config:{title:'Draussen',item:we,style:tileStyle()},slots:{}}]));
+ blocks.push({component:'oh-block',config:{style},slots:{default:[row(a==='alert'?extra.concat(tiles):tiles.concat(extra))]}});
+ const label=$('pt').value.trim()||lay.name;
+ const uid='gen_'+slug(lay.id+'_'+label);
+ return{uid,component:'oh-layout-page',config:{label},tags:['dashboardgenerator'],props:{parameters:[],parameterGroups:[]},slots:{default:blocks}};
+}
+let overwrite=null;
+$('check').onclick=async()=>{
+ msg('Prüfe …');
+ const r=await api('GET','/rest/ui/components/ui:page');
+ if(r.ok)msg('Anmeldung ok. Du darfst Seiten anlegen.','ok');else msg(why(r),'er');
+};
+$('make').onclick=async()=>{
+ if(!ROOMS.filter(r=>r.use).length){msg('Wähle mindestens einen Raum.','er');return}
+ const page=buildPage();
+ try{
+  const ex=await api('GET','/rest/ui/components/ui:page/'+page.uid);
+  if(ex.status===401||ex.status===403){msg(why(ex),'er');return}
+  if(ex.ok&&overwrite!==page.uid){overwrite=page.uid;msg('Die Seite <b>'+esc(page.uid)+'</b> gibt es schon. Nochmals drücken, um sie zu ersetzen.','er');$('make').textContent='Trotzdem ersetzen';return}
+  const r=ex.ok?await api('PUT','/rest/ui/components/ui:page/'+page.uid,page):await api('POST','/rest/ui/components/ui:page',page);
+  overwrite=null;$('make').textContent='Seite in openHAB erstellen';
+  if(r.ok)msg('Fertig: <a href="/page/'+esc(page.uid)+'" target="_blank" rel="noopener">'+esc(page.config.label)+'</a> wurde angelegt.','ok');
+  else msg(why(r)+(typeof r.data==='string'?' '+esc(r.data.slice(0,200)):''),'er');
+ }catch(e){msg('Keine Verbindung zu openHAB ('+esc(e.message)+')','er')}
+};
+
+(async()=>{
+ LAY=await (await fetch('layouts.json')).json();
+ $('pt').value=LAY[0].name;drawScenes();draw();load();
+})();
+</script>
+</body>
+</html>

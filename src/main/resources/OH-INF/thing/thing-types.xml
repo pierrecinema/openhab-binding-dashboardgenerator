@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<thing:thing-descriptions bindingId="dashboardgenerator"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:thing="https://openhab.org/schemas/thing-description/v1.0.0"
+	xsi:schemaLocation="https://openhab.org/schemas/thing-description/v1.0.0 https://openhab.org/schemas/thing-description-1.0.0.xsd">
+
+	<thing-type id="generator">
+		<label>Dashboard Generator</label>
+		<description>Shows the address of the generator page, where dashboards are clicked together.</description>
+
+		<channels>
+			<channel id="pageUrl" typeId="pageUrl"/>
+		</channels>
+	</thing-type>
+
+	<channel-type id="pageUrl">
+		<item-type>String</item-type>
+		<label>Generator Page</label>
+		<description>Address of the generator page. Open it while logged in as administrator.</description>
+		<state readOnly="true"/>
+	</channel-type>
+
+</thing:thing-descriptions>
