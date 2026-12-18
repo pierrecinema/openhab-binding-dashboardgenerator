@@ -5,7 +5,8 @@
 
 	<type>binding</type>
 	<name>Dashboard Generator Binding</name>
-	<description>Builds modular Main UI dashboards by clicking together layouts and modules from preview images. Everything is inside the binding, no extra download or token.</description>
+	<description>Builds modular Main UI dashboards by clicking together layouts and modules from preview images. Everything
+		is inside the binding, no extra download or token.</description>
 	<connection>none</connection>
 
 </addon:addon>
