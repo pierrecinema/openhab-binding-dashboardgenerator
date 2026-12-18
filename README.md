@@ -8,9 +8,43 @@ The page uses the login of the administrator who opened it, the same way Main UI
 
 1. Install the binding (JAR in `addons`, or from the Marketplace) and add the thing **Dashboard Generator**.
 2. Open the address shown in its channel **Generator Page**, for example `http://openhab:8080/dashboardgenerator/`, while logged in as administrator.
-3. Click a layout, choose device and look, check the rooms and items, press **Seite in openHAB erstellen**.
+3. Go through the five steps below. Nothing is created in openHAB until the last one.
 
 Status: version 0.7.2. See [docs/SPEZIFIKATION.md](docs/SPEZIFIKATION.md).
+
+### 1. Choose a layout
+
+Pick one of the 22 layouts. Every layout shows a preview image. An existing generated dashboard can be loaded from the list on top and changed.
+
+<img src="docs/screenshots/schritt-1.png" width="480" alt="Step 1: choose a layout">
+
+### 2. Settings
+
+Choose the device (all devices, tablet only, phone only, browser only), the look (as in the layout, light, dark, automatic), one tile color and one page color for everything (ready-made colors, brushed metal looks or your own), the number of tiles per row in landscape, icons, the menu entry and the greeting name and page name.
+
+<img src="docs/screenshots/schritt-2.png" width="480" alt="Step 2: settings">
+
+### 3. Rooms and modules
+
+The rooms come from the semantic model of openHAB. Tick the rooms you want, rename them, choose the items of each room from a dropdown with search, add a temperature item and a thermostat, give each room its own color, or add rooms that are missing in your model.
+
+<img src="docs/screenshots/schritt-3.png" width="480" alt="Step 3: rooms and modules">
+
+Further down in step 3: scenes (switches that send a command), own tiles that show any item value, own widgets from your widget library, media devices, the security tile with open windows and doors, thermostat presets, header buttons, an alarm item and the outside temperature item.
+
+<img src="docs/screenshots/schritt-4.png" width="480" alt="Step 3: scenes, tiles, widgets and header">
+
+### 4. Preview
+
+The preview shows the dashboard with your tiles, items and pages, built the same way as the real page: the start page and one page per room, for phone, tablet and landscape. Click a tile to see its room page. Confirm the preview before you continue.
+
+<img src="docs/screenshots/schritt-5.png" width="480" alt="Step 4: preview">
+
+### 5. Create
+
+Press **Seite in openHAB erstellen**. The page is created directly in openHAB, with the login of the administrator. An existing page is only replaced after you confirm.
+
+<img src="docs/screenshots/schritt-6.png" width="480" alt="Step 5: create">
 
 ## Several items per room
 
