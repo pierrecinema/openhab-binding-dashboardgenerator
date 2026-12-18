@@ -51,7 +51,7 @@ a{color:#0a58ca}
 .dot{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #c9c6be;cursor:pointer;padding:0;flex:none}
 .dot.on{box-shadow:0 0 0 3px #1c1c1e}.dot.none{background:#fff;font-size:14px;color:#6b6762;line-height:1}
 .dotc{width:36px;height:32px;padding:0;border:0;background:none;cursor:pointer}
-.pvlay{display:flex;gap:12px;align-items:center;margin-top:10px}.pvlay img{width:96px;border-radius:8px;display:block}
+.pvlay{display:flex;gap:12px;align-items:center;margin-top:10px}
 .rname{display:flex;gap:6px;align-items:center}.rname input{font-weight:600}
 .wgcard{border-top:1px solid #eee;padding:8px 0}.wgcard textarea{width:100%;border:1.5px solid #d4d1c9;border-radius:10px;padding:8px 12px;font:inherit}
 .msrow{grid-column:1/-1;display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:2px 0 8px 36px}
@@ -443,7 +443,7 @@ function drawPreview(){
  $('pv').style.width=pvWidth()+'px';
  $('pvsel').style.display=st.dev==='alle'?'':'none';
  $('pvsel').innerHTML=PVS.map(x=>'<button data-pv="'+x[0]+'" aria-pressed="'+(x[0]===pvk)+'">'+x[1]+'</button>').join('');$('pv').style.background=bg;$('pv').style.padding='14px';$('pv').style.borderRadius='18px';
- $('pvlay').innerHTML='<img src="previews/'+lay.id+'.png" alt=""><div><b>Vorlage '+lay.nr+': '+esc(lay.name)+'</b><br><small class="h">'+esc(lay.desc)+'. Wechselst du oben die Vorlage, ändern sich Farben und Aufbau hier.</small></div>';
+ $('pvlay').innerHTML='<div><b>Vorlage '+lay.nr+': '+esc(lay.name)+'</b><br><small class="h">'+esc(lay.desc)+'. Wechselst du oben die Vorlage, ändern sich Farben und Aufbau hier.</small></div>';
  const rp=buildRoomPages();
  $('pv').innerHTML=((page.slots||{}).default||[]).map(pvNode).join('')+rp.map(q=>'<h4 class="rph">Raumseite «'+esc(q.config.label)+'» (öffnet beim Antippen der Kachel)</h4>'+q.slots.default.map(pvNode).join('')).join('');
  const li=[];
