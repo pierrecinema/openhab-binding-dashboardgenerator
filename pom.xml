@@ -17,7 +17,7 @@
 
   <artifactId>org.openhab.binding.dashboardgenerator</artifactId>
   <!-- Own release version for the marketplace JAR; inside openhab-addons the reactor version is used instead. -->
-  <version>0.4.0</version>
+  <version>0.5.0</version>
 
   <name>openHAB Add-ons :: Bundles :: Dashboard Generator Binding</name>
 

@@ -10,7 +10,11 @@ The page uses the login of the administrator who opened it, the same way Main UI
 2. Open the address shown in its channel **Generator Page**, for example `http://openhab:8080/dashboardgenerator/`, while logged in as administrator.
 3. Click a layout, choose device and look, check the rooms and items, press **Seite in openHAB erstellen**.
 
-Status: version 0.4.0. See [docs/SPEZIFIKATION.md](docs/SPEZIFIKATION.md).
+Status: version 0.5.0. See [docs/SPEZIFIKATION.md](docs/SPEZIFIKATION.md).
+
+## Several items per room
+
+In step 3 every room has a dropdown with a search field: tick all items that belong to the room. The generator creates one page per room with a switch or display for each item, and the room tile opens it.
 
 ## Photos for photo tiles
 

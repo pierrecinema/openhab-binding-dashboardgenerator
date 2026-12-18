@@ -47,6 +47,16 @@ a{color:#0a58ca}
 .imgrow{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:2px 0 6px 36px}
 .imgrow img{width:72px;height:48px;object-fit:cover;border-radius:8px;background:#e9e9ee}
 .imgrow small{color:#6b6762;font-size:12.5px}
+.msrow{grid-column:1/-1;display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:2px 0 8px 36px}
+.msbtn{min-height:36px;padding:0 12px;border:1.5px solid #d4d1c9;border-radius:10px;background:#fff;font:inherit;cursor:pointer}
+.chip{background:#eceae5;border-radius:99px;padding:2px 4px 2px 10px;font-size:13px;display:inline-flex;gap:2px;align-items:center}
+.chip button{border:0;background:none;cursor:pointer;font-size:16px;line-height:1;padding:2px 6px}
+.mspanel{flex-basis:100%;background:#fff;border:1.5px solid #1c1c1e;border-radius:12px;padding:10px}
+.msl{max-height:260px;overflow:auto;margin:8px 0}
+.msopt{display:flex;gap:8px;align-items:baseline;font-weight:500;margin:0;padding:6px 4px;border-top:1px solid #eee;cursor:pointer}
+.msopt input{width:20px;height:20px;flex:none;align-self:center}.msopt small{color:#6b6762;margin-left:auto;font-size:12px;text-align:right}
+.msact{display:flex;gap:8px;justify-content:space-between}
+#pv h4.rph{margin:18px 0 8px;font-size:15px;opacity:.8}
 .sum{margin:12px 0 0;padding-left:20px}.sum li{margin:3px 0}.wn{color:#9a5b00}
 </style>
 </head>
@@ -169,7 +179,7 @@ async function load(){
  ROOMS=locs.map(l=>{
   const t=ITEMS.find(i=>sem(i).config&&sem(i).config.hasLocation===l.name&&/Temperature/.test(sem(i).value||''));
   const pgm=PAGES.find(p=>p.config&&p.config.label===lab(l));
-  return{name:l.name,label:lab(l),temp:t?t.name:'',page:pgm?pgm.uid:'',use:true,tl:t?lab(t)+' ('+t.name+')':''};
+  return{name:l.name,label:lab(l),temp:t?t.name:'',page:pgm?pgm.uid:'',items:[],use:true,tl:t?lab(t)+' ('+t.name+')':''};
  });
  drawRooms();
 }
@@ -177,14 +187,32 @@ const isPhoto=()=>{const l=LAY.find(x=>x.id===st.lay);return !!l&&(l.archetype==
 function imgRow(r,i){
  return '<div class="imgrow">'+(r.img?'<img src="'+esc(r.img)+'" alt="">':'')+'<label style="margin:0;font-weight:500">'+(r.img?'Anderes Bild':'Foto hochladen')+' <input type="file" accept="image/jpeg,image/png,image/webp" data-up="'+i+'"></label>'+(r.img?'<button type="button" data-rmimg="'+i+'">Bild entfernen</button>':'')+(r.upmsg?'<small class="'+(r.uperr?'er':'')+'">'+esc(r.upmsg)+'</small>':'')+'</div>';
 }
+let openRoom=-1,msq='';
+const labOf=n=>{const it=ITEMS.find(i=>i.name===n);return it?lab(it):n};
+const msChips=(r,i)=>(r.items||[]).map(x=>'<span class="chip">'+esc(labOf(x))+'<button type="button" data-msx="'+esc(x)+'" data-r="'+i+'" aria-label="'+esc(labOf(x))+' entfernen">×</button></span>').join('');
+const msLabel=r=>'Items im Raum: '+((r.items||[]).length?(r.items.length+' gewählt'):'auswählen')+' ▾';
+function msRow(r,i){
+ return '<div class="msrow"><button type="button" class="msbtn" id="mb-'+i+'" data-ms="'+i+'" aria-expanded="'+(openRoom===i)+'">'+msLabel(r)+'</button><span id="mc-'+i+'" style="display:contents">'+msChips(r,i)+'</span>'
+ +(openRoom===i?'<div class="mspanel"><input type="text" id="ms-q" value="'+esc(msq)+'" placeholder="Items suchen, mehrere anklicken" autocomplete="off" aria-label="Items suchen"><div id="msl" class="msl" role="group"></div><div class="msact"><button type="button" data-msmodel="'+i+'">Items dieses Raums aus dem Modell übernehmen</button><button type="button" class="go" style="min-height:40px" data-msclose="1">Fertig</button></div></div>':'')+'</div>';
+}
+function drawPanel(){
+ const el=$('msl');if(!el||openRoom<0||!ROOMS[openRoom])return;
+ const r=ROOMS[openRoom],q=msq.trim().toLowerCase(),sel=new Set(r.items||[]);
+ const match=ITEMS.filter(it=>!q||(lab(it)+' '+it.name).toLowerCase().includes(q));
+ const list=match.filter(x=>sel.has(x.name)).concat(match.filter(x=>!sel.has(x.name))).slice(0,150);
+ el.innerHTML=list.map(it=>'<label class="msopt"><input type="checkbox" data-mi="'+esc(it.name)+'"'+(sel.has(it.name)?' checked':'')+'><span>'+esc(lab(it))+'</span><small>'+esc(it.name)+' · '+esc(it.type||'')+'</small></label>').join('')||'<small class="h">Nichts gefunden</small>';
+ if(match.length>150)el.insertAdjacentHTML('beforeend','<small class="h">'+match.length+' Treffer, es werden 150 gezeigt. Suche verfeinern.</small>');
+}
+function refreshChips(i){const r=ROOMS[i];$('mc-'+i).innerHTML=msChips(r,i);$('mb-'+i).textContent=msLabel(r)}
 function drawRooms(){
  if(!ROOMS.length){$('rooms').innerHTML='<small class="h">Keine Räume im semantischen Modell gefunden. Füge unten eigene Räume hinzu.</small>';return}
- $('rooms').innerHTML=ROOMS.map((r,i)=>'<div class="room"><input type="checkbox" data-u="'+i+'" '+(r.use?'checked':'')+' aria-label="'+esc(r.label)+' verwenden"><b>'+esc(r.label)+(r.custom?' <button type="button" data-rm="'+i+'" aria-label="'+esc(r.label)+' entfernen">Entfernen</button>':'')+'</b><input type="text" data-t="'+i+'" list="dl-num" value="'+esc(r.tl)+'" placeholder="Temperatur-Item suchen" aria-label="Temperatur-Item für '+esc(r.label)+'" autocomplete="off">'+(isPhoto()?imgRow(r,i):'')+'</div>').join('');
+ $('rooms').innerHTML=ROOMS.map((r,i)=>'<div class="room"><input type="checkbox" data-u="'+i+'" '+(r.use?'checked':'')+' aria-label="'+esc(r.label)+' verwenden"><b>'+esc(r.label)+(r.custom?' <button type="button" data-rm="'+i+'" aria-label="'+esc(r.label)+' entfernen">Entfernen</button>':'')+'</b><input type="text" data-t="'+i+'" list="dl-num" value="'+esc(r.tl)+'" placeholder="Temperatur-Item suchen" aria-label="Temperatur-Item für '+esc(r.label)+'" autocomplete="off">'+(isPhoto()?imgRow(r,i):'')+msRow(r,i)+'</div>').join('');
+ if(openRoom>=0)drawPanel();
 }
 $('ar-add').onclick=()=>{
  const n=$('ar-n').value.trim();if(!n){$('ar-n').focus();return}
  const pv=$('ar-p').value,pm=/\(([^()]+)\)\s*$/.exec(pv||''),pu=pm?pm[1]:((PAGES.find(p=>p.uid===pv.trim())||{}).uid||'');
- ROOMS.push({name:'',label:n,temp:nameOf($('ar-t').value),page:pu,use:true,custom:true,tl:$('ar-t').value});
+ ROOMS.push({name:'',items:[],label:n,temp:nameOf($('ar-t').value),page:pu,use:true,custom:true,tl:$('ar-t').value});
  $('ar-n').value=$('ar-t').value=$('ar-p').value='';drawRooms();
 };
 const UPERR={forbidden:'Nicht erlaubt. Als Administrator anmelden oder bei Schritt 5 einen Token eintragen.',type:'Nur JPEG, PNG oder WebP.','too-large':'Das Bild ist zu gross.',write:'Der Server konnte das Bild nicht speichern.'};
@@ -210,6 +238,19 @@ async function uploadImage(i,file){
  drawRooms();schedulePreview();
 }
 $('rooms').addEventListener('change',e=>{const u=e.target.dataset.up;if(u!==undefined&&e.target.files[0]){uploadImage(+u,e.target.files[0]);e.stopPropagation()}},true);
+$('rooms').addEventListener('click',e=>{
+ const d=e.target.dataset;
+ if(d.ms!==undefined){const i=+d.ms;openRoom=openRoom===i?-1:i;msq='';drawRooms();if(openRoom>=0){const q=$('ms-q');if(q)q.focus()}return}
+ if(d.msclose!==undefined){openRoom=-1;drawRooms();return}
+ if(d.msx!==undefined){const r=ROOMS[+d.r];r.items=r.items.filter(x=>x!==d.msx);refreshChips(+d.r);if(openRoom>=0)drawPanel();return}
+ if(d.msmodel!==undefined){const r=ROOMS[+d.msmodel];if(!r.name){alert('Dieser Raum ist nicht im semantischen Modell, wähle die Items von Hand aus.');return}
+  const add=ITEMS.filter(it=>sem(it).config&&sem(it).config.hasLocation===r.name).map(it=>it.name);
+  r.items=Array.from(new Set((r.items||[]).concat(add)));refreshChips(+d.msmodel);drawPanel();schedulePreview();return}
+});
+$('rooms').addEventListener('change',e=>{const m=e.target.dataset.mi;if(m!==undefined&&openRoom>=0){const r=ROOMS[openRoom],has=r.items.includes(m);r.items=has?r.items.filter(x=>x!==m):r.items.concat(m);refreshChips(openRoom)}});
+$('rooms').addEventListener('input',e=>{if(e.target.id==='ms-q'){msq=e.target.value;drawPanel()}});
+document.addEventListener('click',e=>{if(openRoom>=0&&!e.target.closest('.msrow')){openRoom=-1;drawRooms()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openRoom>=0){openRoom=-1;drawRooms()}});
 $('rooms').addEventListener('click',e=>{const r=e.target.dataset.rmimg;if(r!==undefined){ROOMS[+r].img='';ROOMS[+r].upmsg='';drawRooms();schedulePreview()}});
 $('rooms').addEventListener('click',e=>{const r=e.target.dataset.rm;if(r!==undefined){ROOMS.splice(+r,1);drawRooms()}});
 $('rooms').addEventListener('change',e=>{const u=e.target.dataset.u,t=e.target.dataset.t;if(u!==undefined)ROOMS[u].use=e.target.checked;if(t!==undefined){ROOMS[t].tl=e.target.value;ROOMS[t].temp=nameOf(e.target.value)}});
@@ -251,7 +292,7 @@ const PCT=[5,10,15,20,25,30,33,35,40,45,50,55,60,65,66,70,75,80,85,90,95,100];
 const snap=n=>PCT.reduce((b,x)=>Math.abs(x-n)<Math.abs(b-n)?x:b,100);
 const col=(w,kids)=>{const o=typeof w==='object'?w:{b:w,m:w,l:w};return{component:'oh-grid-col',config:{width:String(snap(o.b)),medium:String(snap(o.m)),large:String(snap(o.l))},slots:{default:kids}}};
 const row=cols=>({component:'oh-grid-row',config:{},slots:{default:cols}});
-function buildPage(){
+function layoutCtx(){
  const lay=LAY.find(l=>l.id===st.lay),p=palette(lay.base,st.mode),dev=DEV[st.dev];
  const a=lay.archetype;
  let W;
@@ -261,11 +302,24 @@ function buildPage(){
  const nsc=scenes.filter(x=>x.l&&nameOf(x.i)).length,sp=n=>Math.max(25,100/Math.max(1,Math.min(4,n)));
  const SW=dev[1]===0?{b:nsc===1?100:50,m:sp(Math.min(3,nsc)),l:sp(nsc)}:{b:sp(nsc),m:sp(nsc),l:sp(nsc)};
  const tileStyle=h=>({background:p.tile,color:p.ink,borderRadius:'22px',minHeight:h||'110px'});
+ const style={background:p.bg,color:p.ink,borderRadius:'24px'};
+ return{lay,p,a,W,dbl,SW,tileStyle,style};
+}
+function mainUid(){const lay=LAY.find(l=>l.id===st.lay);return 'gen_'+slug(lay.id+'_'+($('pt').value.trim()||lay.name))}
+const roomUid=r=>mainUid()+'_'+(slug(r.label)||'raum');
+function buildRoomPages(){
+ const {W,tileStyle,style}=layoutCtx();
+ return ROOMS.filter(r=>r.use&&(r.items||[]).length&&!r.page).map(r=>{
+  const cards=r.items.map(n=>ITEMS.find(i=>i.name===n)).filter(Boolean).map(it=>col(W,[{component:/^(Switch|Dimmer|Color)/.test(it.type||'')?'oh-toggle-card':'oh-label-card',config:{title:lab(it),item:it.name,style:tileStyle()},slots:{}}]));
+  return{uid:roomUid(r),component:'oh-layout-page',config:{label:r.label},tags:['dashboardgenerator'],props:{parameters:[],parameterGroups:[]},slots:{default:[{component:'oh-block',config:{title:r.label,style},slots:{default:[row(cards)]}}]}};
+ });
+}
+function buildPage(){
+ const {lay,a,W,dbl,SW,tileStyle,style}=layoutCtx();
  const rooms=ROOMS.filter(r=>r.use);
  const tiles=rooms.map((r,i)=>col(a==='bento'&&i===0?dbl(W):W,[{component:'oh-label-card',config:Object.assign({title:r.label,
-   style:Object.assign(tileStyle(a==='photo'||a==='photobig'?'150px':a==='list'?'72px':undefined),(a==='photo'||a==='photobig')&&r.img?{background:'linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.6)),url('+r.img+') center/cover',color:'#fff'}:{})},r.temp?{item:r.temp}:{},r.page?{action:'navigate',actionPage:'page:'+r.page}:{}),slots:{}}]));
+   style:Object.assign(tileStyle(a==='photo'||a==='photobig'?'150px':a==='list'?'72px':undefined),(a==='photo'||a==='photobig')&&r.img?{background:'linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.6)),url('+r.img+') center/cover',color:'#fff'}:{})},r.temp?{item:r.temp}:{},(r.page||(r.items||[]).length)?{action:'navigate',actionPage:'page:'+(r.page||roomUid(r))}:{}),slots:{}}]));
  const blocks=[];
- const style={background:p.bg,color:p.ink,borderRadius:'24px'};
  if(lay.greeting)blocks.push({component:'oh-block',config:{title:'Hallo'+($('nm').value.trim()?' '+$('nm').value.trim():''),style},slots:{default:[]}});
  const sc=scenes.filter(s=>s.l&&nameOf(s.i)).map(s=>col(SW,[{component:'oh-button',config:{text:s.l,fill:true,action:'command',actionItem:nameOf(s.i),actionCommand:s.c||'ON'},slots:{}}]));
  if(sc.length&&lay.scenes)blocks.push({component:'oh-block',config:{style},slots:{default:[row(sc)]}});
@@ -276,7 +330,7 @@ function buildPage(){
  customs.filter(c=>c.l&&nameOf(c.i)).forEach(c=>extra.push(col(W,[{component:'oh-label-card',config:{title:c.l,item:nameOf(c.i),style:tileStyle()},slots:{}}])));
  blocks.push({component:'oh-block',config:{style},slots:{default:[row(a==='alert'?extra.concat(tiles):tiles.concat(extra))]}});
  const label=$('pt').value.trim()||lay.name;
- const uid='gen_'+slug(lay.id+'_'+label);
+ const uid=mainUid();
  return{uid,component:'oh-layout-page',config:{label},tags:['dashboardgenerator'],props:{parameters:[],parameterGroups:[]},slots:{default:blocks}};
 }
 /* ---------- Vorschau (Schritt 4) ---------- */
@@ -293,6 +347,7 @@ function pvNode(n){
   case 'oh-grid-row':return '<div class="rw">'+kids+'</div>';
   case 'oh-grid-col':{const W=pvWidth(),pc=W>=1024?c.large:W>=720?c.medium:c.width;return '<div style="flex:0 0 calc('+(+pc)+'% - 10px);min-width:0">'+kids+'</div>'}
   case 'oh-label-card':return '<div class="tile" style="'+esc(css(c.style))+'"><b>'+esc(c.title||'')+'</b>'+(c.item?'<small>Item: '+esc(c.item)+'</small>':'<small>kein Item verknüpft</small>')+(c.actionPage?'<small>öffnet Seite '+esc(c.actionPage.replace(/^page:/,''))+'</small>':'')+'</div>';
+  case 'oh-toggle-card':return '<div class="tile" style="'+esc(css(c.style))+'"><b>'+esc(c.title||'')+'</b><small>Schalter, Item: '+esc(c.item||'')+'</small></div>';
   case 'oh-button':return '<div class="btn">'+esc(c.text||'')+'<small>sendet '+esc(c.actionCommand||'')+' an '+esc(c.actionItem||'')+'</small></div>';
  }
  return kids;
@@ -305,10 +360,12 @@ function drawPreview(){
  $('pv').style.width=pvWidth()+'px';
  $('pvsel').style.display=st.dev==='alle'?'':'none';
  $('pvsel').innerHTML=PVS.map(x=>'<button data-pv="'+x[0]+'" aria-pressed="'+(x[0]===pvk)+'">'+x[1]+'</button>').join('');$('pv').style.background=bg;$('pv').style.padding='14px';$('pv').style.borderRadius='18px';
- $('pv').innerHTML=((page.slots||{}).default||[]).map(pvNode).join('');
+ const rp=buildRoomPages();
+ $('pv').innerHTML=((page.slots||{}).default||[]).map(pvNode).join('')+rp.map(q=>'<h4 class="rph">Raumseite «'+esc(q.config.label)+'» (öffnet beim Antippen der Kachel)</h4>'+q.slots.default.map(pvNode).join('')).join('');
  const li=[];
  li.push('Seite: <b>'+esc(page.config.label)+'</b> (Kennung <code>'+esc(page.uid)+'</code>), Layout «'+esc(lay.name)+'», '+DEV[st.dev][0]+', '+(MODES.find(m=>m[0]===st.mode)||[])[1]);
  if((lay.archetype==='photo'||lay.archetype==='photobig'))li.push(rooms.filter(r=>r.img).length+' von '+rooms.length+' Räumen mit eigenem Foto (Ordner conf/html/dashboardgenerator)');
+ if(rp.length)li.push(rp.length+' Raumseiten werden zusätzlich erstellt: '+rp.map(q=>esc(q.config.label)+' ('+q.slots.default[0].slots.default[0].slots.default.length+' Items)').join(', '));
  li.push(rooms.length+' Räume: '+rooms.map(r=>esc(r.label)+(r.temp?'':' <span class="wn">(ohne Temperatur-Item)</span>')+(r.page?' → Seite '+esc(r.page):'')).join(', '));
  const sc=scenes.filter(x=>x.l&&nameOf(x.i));
  li.push(sc.length?sc.length+' Szenen: '+sc.map(x=>esc(x.l)+' ('+esc(nameOf(x.i))+' '+esc(x.c||'ON')+')').join(', '):'Keine Szenen');
@@ -326,7 +383,7 @@ let pvTimer=null;
 function schedulePreview(){$('okpv').checked=false;syncMake();clearTimeout(pvTimer);pvTimer=setTimeout(drawPreview,150)}
 function syncMake(){$('make').disabled=!$('okpv').checked}
 $('okpv').onchange=syncMake;
-['input','change','click'].forEach(ev=>$('inputs').addEventListener(ev,schedulePreview));
+['input','change','click'].forEach(ev=>$('inputs').addEventListener(ev,e=>{if(e.target.id==='ms-q')return;if(ev==='click'&&(e.target.closest('.mspanel')||e.target.closest('[data-ms]')||e.target.closest('[data-msclose]')))return;schedulePreview()}));
 let overwrite=null;
 $('check').onclick=async()=>{
  msg('Prüfe …');
@@ -336,15 +393,22 @@ $('check').onclick=async()=>{
 $('make').onclick=async()=>{
  if(!$('okpv').checked){msg('Bestätige zuerst bei der Vorschau, dass sie dir gefällt.','er');return}
  if(!ROOMS.filter(r=>r.use).length){msg('Wähle mindestens einen Raum.','er');return}
- const page=buildPage();
+ const page=buildPage(),pages=buildRoomPages().concat([page]),key=pages.map(x=>x.uid).join(',');
  try{
-  const ex=await api('GET','/rest/ui/components/ui:page/'+page.uid);
-  if(ex.status===401||ex.status===403){msg(why(ex),'er');return}
-  if(ex.ok&&overwrite!==page.uid){overwrite=page.uid;msg('Die Seite <b>'+esc(page.uid)+'</b> gibt es schon. Nochmals drücken, um sie zu ersetzen.','er');$('make').textContent='Trotzdem ersetzen';return}
-  const r=ex.ok?await api('PUT','/rest/ui/components/ui:page/'+page.uid,page):await api('POST','/rest/ui/components/ui:page',page);
+  const have={};
+  for(const q of pages){
+   const ex=await api('GET','/rest/ui/components/ui:page/'+q.uid);
+   if(ex.status===401||ex.status===403){msg(why(ex),'er');return}
+   have[q.uid]=ex.ok;
+  }
+  const old=pages.filter(q=>have[q.uid]);
+  if(old.length&&overwrite!==key){overwrite=key;msg('Diese Seiten gibt es schon: <b>'+old.map(q=>esc(q.uid)).join(', ')+'</b>. Nochmals drücken, um sie zu ersetzen.','er');$('make').textContent='Trotzdem ersetzen';return}
+  for(const q of pages){
+   const r=have[q.uid]?await api('PUT','/rest/ui/components/ui:page/'+q.uid,q):await api('POST','/rest/ui/components/ui:page',q);
+   if(!r.ok){msg(why(r)+(typeof r.data==='string'?' '+esc(r.data.slice(0,200)):''),'er');return}
+  }
   overwrite=null;$('make').textContent='Seite in openHAB erstellen';
-  if(r.ok)msg('Fertig: <a href="/page/'+esc(page.uid)+'" target="_blank" rel="noopener">'+esc(page.config.label)+'</a> wurde angelegt.','ok');
-  else msg(why(r)+(typeof r.data==='string'?' '+esc(r.data.slice(0,200)):''),'er');
+  msg('Fertig: <a href="/page/'+esc(page.uid)+'" target="_blank" rel="noopener">'+esc(page.config.label)+'</a> wurde angelegt'+(pages.length>1?' ('+(pages.length-1)+' Raumseiten dazu).':'.'),'ok');
  }catch(e){msg('Keine Verbindung zu openHAB ('+esc(e.message)+')','er')}
 };
 
