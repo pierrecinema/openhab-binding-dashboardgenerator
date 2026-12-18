@@ -15,6 +15,7 @@ package org.openhab.binding.dashboardgenerator.internal.servlet;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
@@ -34,8 +35,20 @@ import org.eclipse.jdt.annotation.Nullable;
 public class WebRequests {
 
     static final int NOT_FOUND = 404;
+    private static final int FORBIDDEN = 403;
+    private static final int METHOD_NOT_ALLOWED = 405;
+    private static final int TOO_LARGE = 413;
+    private static final int UNSUPPORTED = 415;
+    private static final int SERVER_ERROR = 500;
+    private static final int OK = 200;
 
     private static final String ROOT = "/web/";
+
+    private final ImageStore images;
+
+    public WebRequests(ImageStore images) {
+        this.images = images;
+    }
 
     /**
      * One request and its answer, independent of the servlet API.
@@ -63,6 +76,15 @@ public class WebRequests {
         void contentLength(long length);
 
         OutputStream body() throws IOException;
+
+        String method();
+
+        @Nullable
+        String requestHeader(String name);
+
+        InputStream requestBody() throws IOException;
+
+        void status(int status);
     }
 
     public void handle(Exchange exchange) throws IOException {
@@ -70,6 +92,14 @@ public class WebRequests {
         if (path == null) {
             // Relative addresses of the page need a trailing slash
             exchange.sendRedirect(exchange.requestUri() + "/");
+            return;
+        }
+        if (path.equals("/upload")) {
+            upload(exchange);
+            return;
+        }
+        if (!"GET".equals(exchange.method())) {
+            exchange.sendError(METHOD_NOT_ALLOWED, null);
             return;
         }
         if (path.equals("/") || path.isEmpty()) {
@@ -91,6 +121,44 @@ public class WebRequests {
             exchange.contentLength(bytes.length);
             exchange.body().write(bytes);
         }
+    }
+
+    /** Saves a photo for a photo tile. Only for administrators, only POST. */
+    private void upload(Exchange exchange) throws IOException {
+        if (!"POST".equals(exchange.method())) {
+            exchange.sendError(METHOD_NOT_ALLOWED, null);
+            return;
+        }
+        if (!images.isAdmin(exchange.requestHeader("Authorization"))) {
+            answer(exchange, FORBIDDEN, "forbidden", null);
+            return;
+        }
+        byte[] data;
+        try (InputStream in = exchange.requestBody()) {
+            data = in.readNBytes(ImageStore.MAX_BYTES + 1);
+        }
+        if (data.length > ImageStore.MAX_BYTES) {
+            answer(exchange, TOO_LARGE, "too-large", null);
+            return;
+        }
+        try {
+            answer(exchange, OK, null, images.store(exchange.parameter("name"), data));
+        } catch (IllegalArgumentException e) {
+            answer(exchange, UNSUPPORTED, "type", null);
+        } catch (IOException e) {
+            answer(exchange, SERVER_ERROR, "write", null);
+        }
+    }
+
+    private static void answer(Exchange exchange, int status, @Nullable String error, @Nullable String url)
+            throws IOException {
+        String json = error != null ? "{\"error\":\"" + error + "\"}" : "{\"url\":\"" + url + "\"}";
+        byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
+        exchange.status(status);
+        exchange.contentType("application/json; charset=UTF-8");
+        exchange.header("Cache-Control", "no-store");
+        exchange.contentLength(bytes.length);
+        exchange.body().write(bytes);
     }
 
     private static String contentType(String path) {

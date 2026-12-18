@@ -14,10 +14,11 @@ h2{margin:26px 0 10px;font-size:18px}
 .steps{display:flex;gap:8px;flex-wrap:wrap}
 .steps b{padding:6px 12px;border-radius:99px;background:#fff;font-size:13px;color:#6b6762}
 .steps b.on{background:#1c1c1e;color:#fff}
-.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:560px){.gal{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .lay{background:#fff;border:2px solid transparent;border-radius:14px;padding:8px;text-align:left;cursor:pointer;font:inherit;color:inherit}
 .lay img{width:100%;display:block;border-radius:8px;aspect-ratio:4/3;object-fit:cover;object-position:top;background:#e9e9ee}
-.lay b{display:block;margin-top:6px;font-size:14px}.lay small{color:#6b6762;font-size:12px;line-height:1.3;display:block}
+.lay b{display:block;margin-top:8px;font-size:15px}.lay small{color:#6b6762;font-size:13px;line-height:1.3;display:block}
 .lay[aria-pressed=true]{border-color:#1c1c1e}
 .card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px}
 label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
@@ -33,13 +34,28 @@ input[type=text],input[type=password],select{width:100%;min-height:44px;border:1
 .msg{margin-top:12px;white-space:pre-wrap;word-break:break-word}.ok{color:#1d7a46}.er{color:#b3261e}
 small.h{color:#6b6762;font-size:12.5px}
 a{color:#0a58ca}
+.pvwrap{overflow:auto;border-radius:14px;background:#d9d6cf;padding:14px}
+#pv{margin:0 auto;max-width:100%;--f7-page-bg-color:#f2f2f5;--f7-card-bg-color:#fff;--f7-text-color:#1c1c1e;font-size:15px}
+#pv .blk{padding:14px;margin-bottom:12px}
+#pv .blk h3{margin:0 0 8px;font-size:20px}
+#pv .rw{display:flex;flex-wrap:wrap;gap:10px}
+#pv .tile{padding:14px 16px;overflow:hidden}
+#pv .tile b{display:block;font-size:17px}
+#pv .tile small{display:block;opacity:.65;font-size:12px;margin-top:4px;word-break:break-all}
+#pv .btn{padding:12px 10px;border-radius:12px;background:#1c1c1e;color:#fff;text-align:center;font-weight:600}
+#pv .btn small{display:block;font-weight:400;opacity:.7;font-size:11px;word-break:break-all}
+.imgrow{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:2px 0 6px 36px}
+.imgrow img{width:72px;height:48px;object-fit:cover;border-radius:8px;background:#e9e9ee}
+.imgrow small{color:#6b6762;font-size:12.5px}
+.sum{margin:12px 0 0;padding-left:20px}.sum li{margin:3px 0}.wn{color:#9a5b00}
 </style>
 </head>
 <body>
 <header><h1>Dashboard Generator</h1><span>Layout anklicken, Angaben prüfen, Seite erstellen</span></header>
 <main>
- <div class="steps"><b class="on">1 Layout</b><b class="on">2 Einstellungen</b><b class="on">3 Räume und Module</b><b class="on">4 Erstellen</b></div>
+ <div class="steps"><b class="on">1 Layout</b><b class="on">2 Einstellungen</b><b class="on">3 Räume und Module</b><b class="on">4 Vorschau</b><b class="on">5 Erstellen</b></div>
 
+ <div id="inputs">
  <h2>1 Layout wählen <small class="h" id="lcount"></small></h2>
  <div class="gal" id="gal"></div>
 
@@ -74,11 +90,21 @@ a{color:#0a58ca}
  </div>
  <datalist id="dl-all"></datalist><datalist id="dl-num"></datalist><datalist id="dl-sw"></datalist><datalist id="dl-pg"></datalist>
 
- <h2>4 Erstellen</h2>
+ </div>
+
+ <h2>4 Vorschau</h2>
  <div class="card">
-  <small class="h">Die Seite wird direkt in openHAB angelegt. Du musst als Administrator angemeldet sein. Eine bestehende Seite wird nur nach Rückfrage ersetzt.</small>
+  <small class="h">So sieht das Dashboard mit deinen Angaben aus: alle Kacheln, Items und Seiten. Hier wird noch nichts in openHAB angelegt. Ändere oben etwas, die Vorschau passt sich an.</small>
+  <div class="pvwrap" style="margin-top:10px"><div id="pv"></div></div>
+  <ul class="sum" id="sum"></ul>
+  <label style="display:flex;gap:10px;align-items:center;font-weight:600;margin-top:14px"><input type="checkbox" id="okpv" style="width:22px;height:22px"> Die Vorschau gefällt mir, so soll die Seite entstehen</label>
+ </div>
+
+ <h2>5 Erstellen</h2>
+ <div class="card">
+  <small class="h">Erst möglich, wenn du bei der Vorschau bestätigt hast. Die Seite wird direkt in openHAB angelegt. Du musst als Administrator angemeldet sein. Eine bestehende Seite wird nur nach Rückfrage ersetzt.</small>
   <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap">
-   <button class="go" id="make">Seite in openHAB erstellen</button>
+   <button class="go" id="make" disabled>Seite in openHAB erstellen</button>
    <button class="go sec" id="check">Anmeldung prüfen</button>
   </div>
   <details style="margin-top:10px"><summary>Anmeldung klappt nicht automatisch?</summary>
@@ -145,9 +171,13 @@ async function load(){
  });
  drawRooms();
 }
+const isPhoto=()=>{const l=LAY.find(x=>x.id===st.lay);return !!l&&(l.archetype==='photo'||l.archetype==='photobig')};
+function imgRow(r,i){
+ return '<div class="imgrow">'+(r.img?'<img src="'+esc(r.img)+'" alt="">':'')+'<label style="margin:0;font-weight:500">'+(r.img?'Anderes Bild':'Foto hochladen')+' <input type="file" accept="image/jpeg,image/png,image/webp" data-up="'+i+'"></label>'+(r.img?'<button type="button" data-rmimg="'+i+'">Bild entfernen</button>':'')+(r.upmsg?'<small class="'+(r.uperr?'er':'')+'">'+esc(r.upmsg)+'</small>':'')+'</div>';
+}
 function drawRooms(){
  if(!ROOMS.length){$('rooms').innerHTML='<small class="h">Keine Räume im semantischen Modell gefunden. Füge unten eigene Räume hinzu.</small>';return}
- $('rooms').innerHTML=ROOMS.map((r,i)=>'<div class="room"><input type="checkbox" data-u="'+i+'" '+(r.use?'checked':'')+' aria-label="'+esc(r.label)+' verwenden"><b>'+esc(r.label)+(r.custom?' <button type="button" data-rm="'+i+'" aria-label="'+esc(r.label)+' entfernen">Entfernen</button>':'')+'</b><input type="text" data-t="'+i+'" list="dl-num" value="'+esc(r.tl)+'" placeholder="Temperatur-Item suchen" aria-label="Temperatur-Item für '+esc(r.label)+'" autocomplete="off"></div>').join('');
+ $('rooms').innerHTML=ROOMS.map((r,i)=>'<div class="room"><input type="checkbox" data-u="'+i+'" '+(r.use?'checked':'')+' aria-label="'+esc(r.label)+' verwenden"><b>'+esc(r.label)+(r.custom?' <button type="button" data-rm="'+i+'" aria-label="'+esc(r.label)+' entfernen">Entfernen</button>':'')+'</b><input type="text" data-t="'+i+'" list="dl-num" value="'+esc(r.tl)+'" placeholder="Temperatur-Item suchen" aria-label="Temperatur-Item für '+esc(r.label)+'" autocomplete="off">'+(isPhoto()?imgRow(r,i):'')+'</div>').join('');
 }
 $('ar-add').onclick=()=>{
  const n=$('ar-n').value.trim();if(!n){$('ar-n').focus();return}
@@ -155,6 +185,30 @@ $('ar-add').onclick=()=>{
  ROOMS.push({name:'',label:n,temp:nameOf($('ar-t').value),page:pu,use:true,custom:true,tl:$('ar-t').value});
  $('ar-n').value=$('ar-t').value=$('ar-p').value='';drawRooms();
 };
+const UPERR={forbidden:'Nicht erlaubt. Als Administrator anmelden oder bei Schritt 5 einen Token eintragen.',type:'Nur JPEG, PNG oder WebP.','too-large':'Das Bild ist zu gross.',write:'Der Server konnte das Bild nicht speichern.'};
+function shrink(file){
+ return new Promise((ok,no)=>{
+  const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{URL.revokeObjectURL(u);const k=Math.min(1,1100/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(new Error('shrink')),'image/jpeg',0.85)};
+  im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('read'))};
+  im.src=u;
+ });
+}
+async function uploadImage(i,file){
+ const r=ROOMS[i];r.upmsg='Lade hoch …';r.uperr=false;drawRooms();
+ try{
+  const tok=await getToken();
+  if(!tok){r.upmsg=UPERR.forbidden;r.uperr=true;drawRooms();return}
+  const blob=await shrink(file);
+  const res=await fetch('upload?name='+encodeURIComponent(slug(r.label)||'bild'),{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':blob.type},body:blob});
+  const j=await res.json().catch(()=>({}));
+  if(res.ok&&j.url){r.img=j.url+'?v='+Date.now();r.upmsg='Gespeichert in conf/html/dashboardgenerator';r.uperr=false}
+  else{r.upmsg=UPERR[j.error]||('Hochladen nicht möglich (Status '+res.status+'). Ist das Binding auf Version 0.4.0?');r.uperr=true}
+ }catch(e){r.upmsg='Hochladen nicht möglich: '+e.message;r.uperr=true}
+ drawRooms();schedulePreview();
+}
+$('rooms').addEventListener('change',e=>{const u=e.target.dataset.up;if(u!==undefined&&e.target.files[0]){uploadImage(+u,e.target.files[0]);e.stopPropagation()}},true);
+$('rooms').addEventListener('click',e=>{const r=e.target.dataset.rmimg;if(r!==undefined){ROOMS[+r].img='';ROOMS[+r].upmsg='';drawRooms();schedulePreview()}});
 $('rooms').addEventListener('click',e=>{const r=e.target.dataset.rm;if(r!==undefined){ROOMS.splice(+r,1);drawRooms()}});
 $('rooms').addEventListener('change',e=>{const u=e.target.dataset.u,t=e.target.dataset.t;if(u!==undefined)ROOMS[u].use=e.target.checked;if(t!==undefined){ROOMS[t].tl=e.target.value;ROOMS[t].temp=nameOf(e.target.value)}});
 let scenes=[{l:'',i:'',c:'ON'},{l:'',i:'',c:'ON'},{l:'',i:'',c:'ON'}];
@@ -178,7 +232,7 @@ function draw(){
  $('mode').innerHTML=MODES.map(m=>'<button data-m="'+m[0]+'" aria-pressed="'+(m[0]===st.mode)+'">'+m[1]+'</button>').join('');
  $('lcount').textContent='('+LAY.length+')';
 }
-$('gal').onclick=e=>{const b=e.target.closest('.lay');if(b){st.lay=b.dataset.l;const l=LAY.find(x=>x.id===st.lay);if(!$('pt').dataset.edited)$('pt').value=l.name;draw()}};
+$('gal').onclick=e=>{const b=e.target.closest('.lay');if(b){st.lay=b.dataset.l;const l=LAY.find(x=>x.id===st.lay);if(!$('pt').dataset.edited)$('pt').value=l.name;draw();drawRooms()}};
 $('dev').onclick=e=>{const b=e.target.closest('button');if(b){st.dev=b.dataset.d;draw()}};
 $('mode').onclick=e=>{const b=e.target.closest('button');if(b){st.mode=b.dataset.m;draw()}};
 $('pt').oninput=()=>{$('pt').dataset.edited='1'};
@@ -199,7 +253,7 @@ function buildPage(){
  const tileStyle=h=>({background:p.tile,color:p.ink,borderRadius:'22px',minHeight:h||'110px'});
  const rooms=ROOMS.filter(r=>r.use);
  const tiles=rooms.map((r,i)=>col(Math.min(12,(a==='bento'&&i===0?w*2:w)),[{component:'oh-label-card',config:Object.assign({title:r.label,
-   style:tileStyle(a==='photo'||a==='photobig'?'150px':a==='list'?'72px':undefined)},r.temp?{item:r.temp}:{},r.page?{action:'navigate',actionPage:'page:'+r.page}:{}),slots:{}}]));
+   style:Object.assign(tileStyle(a==='photo'||a==='photobig'?'150px':a==='list'?'72px':undefined),(a==='photo'||a==='photobig')&&r.img?{background:'linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.6)),url('+r.img+') center/cover',color:'#fff'}:{})},r.temp?{item:r.temp}:{},r.page?{action:'navigate',actionPage:'page:'+r.page}:{}),slots:{}}]));
  const blocks=[];
  const style={background:p.bg,color:p.ink,borderRadius:'24px'};
  if(lay.greeting)blocks.push({component:'oh-block',config:{title:'Hallo'+($('nm').value.trim()?' '+$('nm').value.trim():''),style},slots:{default:[]}});
@@ -215,6 +269,47 @@ function buildPage(){
  const uid='gen_'+slug(lay.id+'_'+label);
  return{uid,component:'oh-layout-page',config:{label},tags:['dashboardgenerator'],props:{parameters:[],parameterGroups:[]},slots:{default:blocks}};
 }
+/* ---------- Vorschau (Schritt 4) ---------- */
+const kebab=k=>k.replace(/[A-Z]/g,c=>'-'+c.toLowerCase());
+const css=o=>Object.keys(o||{}).map(k=>kebab(k)+':'+o[k]).join(';');
+const DEVW={tablet:820,handy:390,browser:1100};
+function pvNode(n){
+ const c=n.config||{},kids=((n.slots||{}).default||[]).map(pvNode).join('');
+ switch(n.component){
+  case 'oh-block':return '<section class="blk" style="'+esc(css(c.style))+'">'+(c.title?'<h3>'+esc(c.title)+'</h3>':'')+kids+'</section>';
+  case 'oh-grid-row':return '<div class="rw">'+kids+'</div>';
+  case 'oh-grid-col':return '<div style="flex:0 0 calc('+(+c.width/12*100)+'% - 10px);min-width:0">'+kids+'</div>';
+  case 'oh-label-card':return '<div class="tile" style="'+esc(css(c.style))+'"><b>'+esc(c.title||'')+'</b>'+(c.item?'<small>Item: '+esc(c.item)+'</small>':'<small>kein Item verknüpft</small>')+(c.actionPage?'<small>öffnet Seite '+esc(c.actionPage.replace(/^page:/,''))+'</small>':'')+'</div>';
+  case 'oh-button':return '<div class="btn">'+esc(c.text||'')+'<small>sendet '+esc(c.actionCommand||'')+' an '+esc(c.actionItem||'')+'</small></div>';
+ }
+ return kids;
+}
+function drawPreview(){
+ if(!LAY.length)return;
+ const rooms=ROOMS.filter(r=>r.use);
+ if(!rooms.length){$('pv').innerHTML='<p class="er">Wähle oben mindestens einen Raum, dann erscheint die Vorschau.</p>';$('sum').innerHTML='';return}
+ const page=buildPage(),lay=LAY.find(l=>l.id===st.lay),bg=palette(lay.base,st.mode).bg;
+ $('pv').style.width=DEVW[st.dev]+'px';$('pv').style.background=bg;$('pv').style.padding='14px';$('pv').style.borderRadius='18px';
+ $('pv').innerHTML=((page.slots||{}).default||[]).map(pvNode).join('');
+ const li=[];
+ li.push('Seite: <b>'+esc(page.config.label)+'</b> (Kennung <code>'+esc(page.uid)+'</code>), Layout «'+esc(lay.name)+'», '+DEV[st.dev][0]+', '+(MODES.find(m=>m[0]===st.mode)||[])[1]);
+ if((lay.archetype==='photo'||lay.archetype==='photobig'))li.push(rooms.filter(r=>r.img).length+' von '+rooms.length+' Räumen mit eigenem Foto (Ordner conf/html/dashboardgenerator)');
+ li.push(rooms.length+' Räume: '+rooms.map(r=>esc(r.label)+(r.temp?'':' <span class="wn">(ohne Temperatur-Item)</span>')+(r.page?' → Seite '+esc(r.page):'')).join(', '));
+ const sc=scenes.filter(x=>x.l&&nameOf(x.i));
+ li.push(sc.length?sc.length+' Szenen: '+sc.map(x=>esc(x.l)+' ('+esc(nameOf(x.i))+' '+esc(x.c||'ON')+')').join(', '):'Keine Szenen');
+ const cu=customs.filter(x=>x.l&&nameOf(x.i));
+ if(cu.length)li.push(cu.length+' eigene Kacheln: '+cu.map(x=>esc(x.l)+' ('+esc(nameOf(x.i))+')').join(', '));
+ if(nameOf($('al').value))li.push('Alarm-Anzeige: '+esc(nameOf($('al').value)));
+ if(nameOf($('we').value))li.push('Aussentemperatur: '+esc(nameOf($('we').value)));
+ if(st.mode==='auto')li.push('«Automatisch» folgt in openHAB dem Hell/Dunkel-Schalter, hier ist es hell dargestellt.');
+ if(!lay.scenes&&sc.length)li.push('<span class="wn">Dieses Layout zeigt keine Szenen-Schalter, sie werden nicht eingebaut.</span>');
+ $('sum').innerHTML=li.map(x=>'<li>'+x+'</li>').join('');
+}
+let pvTimer=null;
+function schedulePreview(){$('okpv').checked=false;syncMake();clearTimeout(pvTimer);pvTimer=setTimeout(drawPreview,150)}
+function syncMake(){$('make').disabled=!$('okpv').checked}
+$('okpv').onchange=syncMake;
+['input','change','click'].forEach(ev=>$('inputs').addEventListener(ev,schedulePreview));
 let overwrite=null;
 $('check').onclick=async()=>{
  msg('Prüfe …');
@@ -222,6 +317,7 @@ $('check').onclick=async()=>{
  if(r.ok)msg('Anmeldung ok. Du darfst Seiten anlegen.','ok');else msg(why(r),'er');
 };
 $('make').onclick=async()=>{
+ if(!$('okpv').checked){msg('Bestätige zuerst bei der Vorschau, dass sie dir gefällt.','er');return}
  if(!ROOMS.filter(r=>r.use).length){msg('Wähle mindestens einen Raum.','er');return}
  const page=buildPage();
  try{
@@ -237,7 +333,7 @@ $('make').onclick=async()=>{
 
 (async()=>{
  LAY=await (await fetch('layouts.json')).json();
- $('pt').value=LAY[0].name;drawScenes();draw();load();
+ $('pt').value=LAY[0].name;drawScenes();draw();await load();drawPreview();
 })();
 </script>
 </body>

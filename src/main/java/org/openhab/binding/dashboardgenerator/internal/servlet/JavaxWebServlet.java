@@ -13,6 +13,7 @@
 package org.openhab.binding.dashboardgenerator.internal.servlet;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 
 import javax.servlet.http.HttpServlet;
@@ -37,6 +38,11 @@ class JavaxWebServlet extends HttpServlet {
 
     JavaxWebServlet(WebRequests requests) {
         this.requests = requests;
+    }
+
+    @Override
+    protected void doPost(@Nullable HttpServletRequest req, @Nullable HttpServletResponse resp) throws IOException {
+        doGet(req, resp);
     }
 
     @Override
@@ -98,6 +104,26 @@ class JavaxWebServlet extends HttpServlet {
             @Override
             public OutputStream body() throws IOException {
                 return resp.getOutputStream();
+            }
+
+            @Override
+            public String method() {
+                return req.getMethod();
+            }
+
+            @Override
+            public @Nullable String requestHeader(String name) {
+                return req.getHeader(name);
+            }
+
+            @Override
+            public InputStream requestBody() throws IOException {
+                return req.getInputStream();
+            }
+
+            @Override
+            public void status(int status) {
+                resp.setStatus(status);
             }
         });
     }
