@@ -19,8 +19,8 @@ import java.nio.file.Paths;
 import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.eclipse.jdt.annotation.Nullable;
 import org.openhab.binding.dashboardgenerator.internal.handler.GeneratorHandler;
-import org.openhab.binding.dashboardgenerator.internal.servlet.ServletPublisher;
 import org.openhab.binding.dashboardgenerator.internal.servlet.ImageStore;
+import org.openhab.binding.dashboardgenerator.internal.servlet.ServletPublisher;
 import org.openhab.binding.dashboardgenerator.internal.servlet.WebRequests;
 import org.openhab.core.OpenHAB;
 import org.openhab.core.net.HttpServiceUtil;
@@ -57,8 +57,7 @@ public class DashboardGeneratorHandlerFactory extends BaseThingHandlerFactory {
             @Reference NetworkAddressService networkAddressService) {
         this.context = bundleContext;
         this.networkAddressService = networkAddressService;
-        ImageStore images = new ImageStore(Paths.get(OpenHAB.getConfigFolder(), "html", "dashboardgenerator"),
-                () -> HttpServiceUtil.getHttpServicePort(bundleContext));
+        ImageStore images = new ImageStore(Paths.get(OpenHAB.getConfigFolder(), "html", "dashboardgenerator"));
         images.ensureFolder();
         this.publisher = new ServletPublisher(bundleContext, new WebRequests(images), SERVLET_PATH);
         publisher.start();

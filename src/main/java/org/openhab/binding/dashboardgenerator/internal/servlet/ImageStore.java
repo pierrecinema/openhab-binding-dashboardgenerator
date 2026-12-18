@@ -22,7 +22,6 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 import java.util.Locale;
-import java.util.function.IntSupplier;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.eclipse.jdt.annotation.Nullable;
@@ -52,12 +51,10 @@ public class ImageStore {
 
     private final Logger logger = LoggerFactory.getLogger(ImageStore.class);
     private final Path folder;
-    private final IntSupplier httpPort;
     private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
 
-    public ImageStore(Path folder, IntSupplier httpPort) {
+    public ImageStore(Path folder) {
         this.folder = folder;
-        this.httpPort = httpPort;
     }
 
     /** Creates the folder, so that it exists before the first upload. */
@@ -70,15 +67,15 @@ public class ImageStore {
         }
     }
 
-    /** Returns true if openHAB accepts the token as administrator. */
-    public boolean isAdmin(@Nullable String authorization) {
+    /** Returns true if openHAB accepts the token as administrator. The port is the one this request came in on. */
+    public boolean isAdmin(@Nullable String authorization, int port) {
         if (authorization == null || !authorization.startsWith("Bearer ") || authorization.length() > 4096
                 || authorization.indexOf('\n') >= 0 || authorization.indexOf('\r') >= 0) {
             return false;
         }
         try {
             HttpRequest request = HttpRequest
-                    .newBuilder(URI.create("http://127.0.0.1:" + httpPort.getAsInt() + ADMIN_ONLY_PATH))
+                    .newBuilder(URI.create("http://127.0.0.1:" + port + ADMIN_ONLY_PATH))
                     .timeout(Duration.ofSeconds(5)).header("Authorization", authorization).GET().build();
             return client.send(request, HttpResponse.BodyHandlers.discarding()).statusCode() == 200;
         } catch (IOException | IllegalArgumentException e) {

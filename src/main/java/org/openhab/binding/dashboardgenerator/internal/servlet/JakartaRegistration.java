@@ -36,6 +36,7 @@ final class JakartaRegistration {
         Hashtable<String, Object> properties = new Hashtable<>();
         properties.put("osgi.http.whiteboard.servlet.name", path);
         properties.put("osgi.http.whiteboard.servlet.pattern", new String[] { path, path + "/*" });
+        properties.put("osgi.http.whiteboard.context.select", "(osgi.http.whiteboard.context.name=default)");
         ServiceRegistration<Servlet> registration = bundleContext.registerService(Servlet.class,
                 new JakartaWebServlet(requests), properties);
         return registration::unregister;

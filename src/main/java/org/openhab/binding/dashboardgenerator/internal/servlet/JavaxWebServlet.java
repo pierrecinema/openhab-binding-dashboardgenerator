@@ -125,6 +125,11 @@ class JavaxWebServlet extends HttpServlet {
             public void status(int status) {
                 resp.setStatus(status);
             }
+
+            @Override
+            public int localPort() {
+                return req.getLocalPort();
+            }
         });
     }
 }

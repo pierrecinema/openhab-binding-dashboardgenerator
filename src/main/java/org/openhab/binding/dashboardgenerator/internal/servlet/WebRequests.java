@@ -85,6 +85,8 @@ public class WebRequests {
         InputStream requestBody() throws IOException;
 
         void status(int status);
+
+        int localPort();
     }
 
     public void handle(Exchange exchange) throws IOException {
@@ -129,7 +131,7 @@ public class WebRequests {
             exchange.sendError(METHOD_NOT_ALLOWED, null);
             return;
         }
-        if (!images.isAdmin(exchange.requestHeader("Authorization"))) {
+        if (!images.isAdmin(exchange.requestHeader("Authorization"), exchange.localPort())) {
             answer(exchange, FORBIDDEN, "forbidden", null);
             return;
         }
