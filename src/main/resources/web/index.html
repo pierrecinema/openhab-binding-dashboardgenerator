@@ -38,10 +38,14 @@ a{color:#0a58ca}
 #pv{margin:0 auto;max-width:100%;--f7-page-bg-color:#f2f2f5;--f7-card-bg-color:#fff;--f7-text-color:#1c1c1e;font-size:15px}
 #pv .blk{padding:14px;margin-bottom:12px}
 #pv .blk h3{margin:0 0 8px;font-size:20px}
-#pv .rw{display:flex;flex-wrap:wrap;gap:10px}
+#pv .rw{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}#pv .pcol>.tile,#pv .pcol>.btn{margin-bottom:8px}#pv .pcol .rw:last-child{margin-bottom:0}
+.pvthumbs{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px}.pvth{flex:none;width:180px;border:2px solid transparent;border-radius:12px;background:#fff;padding:6px;cursor:pointer;text-align:left;font:inherit}.pvth[aria-pressed=true]{border-color:#1c1c1e}.pvth .sc{height:120px;overflow:hidden;border-radius:8px;position:relative}.pvth .sc>div{transform-origin:0 0;position:absolute;left:0;top:0}.pvth b{display:block;font-size:13px;margin-top:5px}
 #pv .tile{padding:14px 16px;overflow:hidden}
 #pv .tile b{display:block;font-size:17px}
 #pv .tile small{display:block;opacity:.65;font-size:12px;margin-top:4px;word-break:break-all}
+#pv .pvv{display:block;font-size:26px;font-weight:700;margin:6px 0 2px}#pv .tile small{display:block;opacity:.75}#pv .tile b{display:block}
+#pv .pvi{display:block;width:18px;height:18px;border-radius:6px;background:currentColor;opacity:.25;margin-bottom:6px}#pv .pvstep{display:flex;gap:8px;margin-top:6px}#pv .pvstep span{flex:1;text-align:center;border:1.5px solid currentColor;border-radius:10px;opacity:.6}
+#pv .btn.ol{background:transparent!important;color:inherit;border:1.5px solid currentColor}#pv .btn.sm{display:inline-block;padding:6px 14px;border-radius:99px}
 #pv .btn{padding:12px 10px;border-radius:12px;background:#1c1c1e;color:#fff;text-align:center;font-weight:600}
 #pv .btn small{display:block;font-weight:400;opacity:.7;font-size:11px;word-break:break-all}
 .imgrow{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:2px 0 6px 36px}
@@ -146,7 +150,8 @@ a{color:#0a58ca}
   <small class="h">So sieht das Dashboard mit deinen Angaben aus: alle Kacheln, Items und Seiten. Hier wird noch nichts in openHAB angelegt. Ändere oben etwas, die Vorschau passt sich an.</small>
   <div class="pvlay" id="pvlay"></div>
   <div class="seg" id="pvsel" style="margin-top:10px"></div>
-  <div class="pvwrap" style="margin-top:10px"><div id="pv"></div></div>
+  <div class="pvthumbs" id="pvthumbs" aria-label="Seiten"></div>
+  <div class="pvwrap" style="margin-top:4px"><div id="pv"></div></div>
   <ul class="sum" id="sum"></ul>
   <label style="display:flex;gap:10px;align-items:center;font-weight:600;margin-top:14px"><input type="checkbox" id="okpv" style="width:22px;height:22px"> Die Vorschau gefällt mir, so soll die Seite entstehen</label>
  </div>
@@ -277,8 +282,9 @@ async function load(){
  ROOMS=locs.map(l=>{
   const t=ITEMS.find(i=>locOf(i)===l.name&&/Temperature/.test(sem(i).value||'')&&!isSetItem(i));
   const so=ITEMS.find(i=>locOf(i)===l.name&&isSetItem(i));
+  const lc=sem(l).config||{},fl=ITEMS.find(i=>i.name===(lc.isPartOf||lc.hasLocation));
   const pgm=PAGES.find(p=>p.config&&p.config.label===lab(l));
-  return{name:l.name,label:lab(l),temp:t?t.name:'',page:pgm?pgm.uid:'',items:[],use:true,tl:t?lab(t)+' ('+t.name+')':'',set:so?so.name:'',sl:so?lab(so)+' ('+so.name+')':''};
+  return{name:l.name,label:lab(l),temp:t?t.name:'',page:pgm?pgm.uid:'',items:[],use:true,tl:t?lab(t)+' ('+t.name+')':'',set:so?so.name:'',sl:so?lab(so)+' ('+so.name+')':'',floor:fl?lab(fl):''};
  });
  drawRooms();drawMedia();
  const gp=PAGES.filter(p=>p.config&&typeof p.config.dashboardgenerator==='string');
@@ -544,36 +550,159 @@ function buildRoomPages(){
   return{uid:roomUid(r),component:'oh-layout-page',config:{label:r.label,sidebar:false},tags:['dashboardgenerator'],props:{parameters:[],parameterGroups:[]},slots:{default:blocks}};
  });
 }
+/* ---------- Startseite: Aufbau je Vorlagen-Art ---------- */
+const lightsOf=r=>roomItems(r).concat(r.items&&r.items.length?[]:modelItems(r)).filter((n,k,a)=>a.indexOf(n)===k).map(n=>ITEMS.find(i=>i.name===n)).filter(i=>i&&kindOf(i)==='licht').slice(0,8).map(i=>i.name);
+const cntExp=ns=>'('+ns.map(n=>'('+onExp(n)+'?1:0)').join('+')+')';
+const lbl=(text,st)=>({component:'Label',config:{text,style:st||{}},slots:{}});
+const dv=(st,kids)=>({component:'div',config:{style:st},slots:{default:kids}});
 function buildPage(){
- const {lay,a,W,dbl,SW,tileStyle,style}=layoutCtx();
- const rooms=ROOMS.filter(r=>r.use);
+ const {lay,p,a,W,dbl,SW,tileStyle,style}=layoutCtx();
+ const rooms=ROOMS.filter(r=>r.use),hero=a==='hero';
+ const al=nameOf($('al').value),we=nameOf($('we').value),useHdr=$('hdr').checked,nmv=noq($('nm').value.trim());
  const sct=$('sec').checked?secTile(tileStyle):null;
- const tiles=rooms.map((r,i)=>col(a==='bento'&&i===0?dbl(W):W,[{component:'oh-label-card',config:Object.assign({title:r.label,icon:ic('house'),
-   style:Object.assign(tileStyle(a==='photo'||a==='photobig'?'150px':a==='list'?'72px':undefined,r.color),(a==='photo'||a==='photobig')&&r.img?{background:'linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.6)),url('+r.img+') center/cover',color:'#fff'}:{})},r.temp?{item:r.temp}:{},(r.page||roomItems(r).length||r.set||mediaOf(rkey(r)).length)?{action:'navigate',actionPage:'page:'+(r.page||roomUid(r))}:{}),slots:{}}]));
- const blocks=[];
- const al=nameOf($('al').value),we=nameOf($('we').value),useHdr=$('hdr').checked;
- const nmv=noq($('nm').value.trim());
- if(useHdr){
-  const hc=[col(W,[{component:'oh-label-card',config:{title:'Heute',icon:ic('calendar'),footer:'=dayjs().format("DD.MM.YYYY")',style:tileStyle()},slots:{}}])];
-  if(al){hc.push(col(W,[{component:'oh-label-card',config:{title:'Sicherheit',icon:ic('lock_shield'),item:al,style:tileStyle(undefined,alColor)},slots:{}}]))}
-  if(sct)hc.push(col(W,[sct]));
-  if(we)hc.push(col(W,[{component:'oh-label-card',config:{title:'Draussen',icon:ic('cloud_sun'),item:we,style:tileStyle(undefined,weColor)},slots:{}}]));
-  [['hb1l','hb1p'],['hb2l','hb2p']].forEach(([a1,b1])=>{const l=$(a1).value.trim(),pg=pageUid($(b1).value);if(l&&pg)hc.push(col(W,[{component:'oh-button',config:{text:l,fill:true,action:'navigate',actionPage:'page:'+pg},slots:{}}]))});
-  blocks.push({component:'oh-block',config:{title:"='Guten '+(dayjs().hour()<11?'Morgen':dayjs().hour()<18?'Tag':'Abend')"+(nmv?"+' "+nmv+"'":''),style},slots:{default:[row(hc)]}});
- }else if(lay.greeting)blocks.push({component:'oh-block',config:{title:'Hallo'+(nmv?' '+nmv:''),style},slots:{default:[]}});
- const sc=scenes.filter(s=>s.l&&nameOf(s.i)).map(s=>col(SW,[{component:'oh-button',config:Object.assign({text:s.l,fill:true,action:'command',actionItem:nameOf(s.i),actionCommand:s.c||'ON'},colorOf(s.color)?{style:{background:colorOf(s.color).bg,color:colorOf(s.color).ink}}:{}),slots:{}}]));
- if(sc.length&&lay.scenes)blocks.push({component:'oh-block',config:{style},slots:{default:[row(sc)]}});
+ const home=mainUid(),label=$('pt').value.trim()||lay.name;
+ const ink=p.ink,soft={opacity:'.7',fontSize:'12px',fontWeight:'700',letterSpacing:'.08em',textTransform:'uppercase'};
+ const nav=r=>(r.page||roomItems(r).length||r.set||mediaOf(rkey(r)).length)?{action:'navigate',actionPage:'page:'+(r.page||roomUid(r))}:{};
+ const allLights=rooms.map(lightsOf).reduce((x,y)=>x.concat(y),[]).slice(0,24);
+ // Raumkachel: Temperatur gross, Lichter als Status, leuchtet wenn Licht an
+ function roomTile(r,h,big){
+  const b=tileStyle(h,r.color),ls=lightsOf(r),photo=!!r.img&&(a==='photo'||a==='photobig'||a==='tabs');
+  const st=Object.assign({},b,big?{fontSize:'18px'}:{});
+  if(photo)Object.assign(st,{background:'linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.6)),url('+r.img+') center/cover',color:'#fff'});
+  else if(ls.length){const c=cntExp(ls);if(r.color)st.boxShadow=cond(c+'>0','0 0 0 3px #ffc94d','none');else{st.background=cond(c+'>0','linear-gradient(135deg,#ffe9a8,#ffd27a)',b.background);st.color=cond(c+'>0','#3a2a08',b.color)}}
+  const cfg=Object.assign({title:r.label,icon:ic('house'),style:st},r.temp?{item:r.temp}:{},nav(r));
+  if(ls.length){const c=cntExp(ls);cfg.footer='='+c+'>0?'+c+'+('+c+'===1?" Licht an":" Lichter an"):"Licht aus"'}
+  return{component:'oh-label-card',config:cfg,slots:{}};
+ }
+ const rt=(r,w,h,big)=>col(w,[roomTile(r,h,big)]);
+ const lightSum=()=>{if(!allLights.length)return null;const c=cntExp(allLights);return{component:'oh-label-card',config:{title:'Licht',icon:ic('lightbulb'),footer:'='+c+'>0?'+c+'+" an":"Alles aus"',style:tileStyle()},slots:{}}};
+ // Kopf
+ const greet="='Guten '+(dayjs().hour()<11?'Morgen':dayjs().hour()<18?'Tag':'Abend')"+(nmv?"+', "+nmv+".'":"+'.'");
+ const subParts=[];if(we)subParts.push("'Draussen '+items['"+we+"'].displayState+'. '");if(al)subParts.push("'Alarm: '+items['"+al+"'].displayState");
+ function header(size){
+  const k=[lbl('=dayjs().format("HH:mm · DD.MM.YYYY")',Object.assign({},soft,{color:ink}))];
+  if(useHdr&&(lay.greeting||hero))k.push(lbl(greet,{fontSize:(size||34)+'px',fontWeight:'800',lineHeight:'1.1',color:ink,margin:'4px 0'}));
+  else k.push(lbl(label,{fontSize:(size||30)+'px',fontWeight:'800',color:ink,margin:'4px 0'}));
+  if(useHdr&&subParts.length)k.push(lbl('='+subParts.join('+'),{fontSize:'15px',color:ink,opacity:'.85'}));
+  const hb=[];[['hb1l','hb1p'],['hb2l','hb2p']].forEach(([a1,b1])=>{const l=$(a1).value.trim(),pg=pageUid($(b1).value);if(l&&pg)hb.push({component:'oh-button',config:{text:l,outline:true,round:true,small:true,action:'navigate',actionPage:'page:'+pg},slots:{}})});
+  if(hb.length)k.push(dv({display:'flex',gap:'8px',marginTop:'8px'},hb));
+  return k;
+ }
+ const chips=()=>{const c=[];
+  if(useHdr&&al)c.push({component:'oh-label-card',config:{title:'Sicherheit',icon:ic('lock_shield'),item:al,style:tileStyle(undefined,alColor)},slots:{}});
+  if(useHdr&&sct)c.push(sct);
+  if(useHdr&&we)c.push({component:'oh-label-card',config:{title:'Draussen',icon:ic('cloud_sun'),item:we,style:tileStyle(undefined,weColor)},slots:{}});
+  return c};
+ const scList=scenes.filter(x=>x.l&&nameOf(x.i));
+ const scCmd=x=>({action:'command',actionItem:nameOf(x.i),actionCommand:x.c||'ON'});
+ const scBtn=x=>({component:'oh-button',config:Object.assign({text:x.l,fill:true,large:true},scCmd(x),colorOf(x.color)?{style:{background:colorOf(x.color).bg,color:colorOf(x.color).ink}}:{}),slots:{}});
+ const scCard=(x,k)=>{const b=tileStyle('120px',x.color);if(k===0&&!x.color){b.background=ink;b.color=p.bg.indexOf('gradient')<0&&p.bg.indexOf('var(')<0?p.bg:'#ffffff'}return{component:'oh-label-card',config:Object.assign({title:x.l,icon:ic('sparkles'),footer:'Szene',style:b},scCmd(x)),slots:{}}};
+ // Zusätzliche Kacheln
  const extra=[];
- if(al&&!useHdr)extra.push(col(W,[{component:'oh-label-card',config:{title:'Sicherheit',item:al,style:tileStyle(undefined,alColor)},slots:{}}]));
- if(we&&!useHdr)extra.push(col(W,[{component:'oh-label-card',config:{title:'Draussen',item:we,style:tileStyle(undefined,weColor)},slots:{}}]));
+ if(!useHdr&&al)extra.push(col(W,[{component:'oh-label-card',config:{title:'Sicherheit',icon:ic('lock_shield'),item:al,style:tileStyle(undefined,alColor)},slots:{}}]));
+ if(!useHdr&&we)extra.push(col(W,[{component:'oh-label-card',config:{title:'Draussen',icon:ic('cloud_sun'),item:we,style:tileStyle(undefined,weColor)},slots:{}}]));
+ if(!useHdr&&sct)extra.push(col(W,[sct]));
  customs.filter(c=>c.l&&nameOf(c.i)).forEach(c=>extra.push(col(W,[{component:'oh-label-card',config:{title:c.l,item:nameOf(c.i),style:tileStyle(undefined,c.color)},slots:{}}])));
- if(sct&&!useHdr)extra.push(col(W,[sct]));
  mediaOf('').forEach(m=>extra.push(mediaTile(m,W,dbl,tileStyle)));
  usedWidgets().filter(x=>!x.full).forEach(x=>extra.push(col(W,[wgNode(x)])));
- blocks.push({component:'oh-block',config:{style},slots:{default:[row(a==='alert'?extra.concat(tiles):tiles.concat(extra))]}});
+ const R=[];const push=c=>{if(c&&c.length)R.push(row(c))};
+ const floorsOf=()=>{const f=[];rooms.forEach(r=>{const n=r.floor||'Räume';let g=f.find(x=>x[0]===n);if(!g)f.push(g=[n,[]]);g[1].push(r)});return f};
+ const fl=t=>lbl(t,Object.assign({},soft,{color:ink,margin:'6px 0 2px'}));
+ const chipRow=()=>push(chips().map(c=>col(W,[c])));
+ const W2={b:50,m:50,l:50},W3={b:50,m:33,l:33};
+ switch(a){
+  case 'plan':{
+   R.push(row([col(100,header(30))]));chipRow();
+   const first=rooms[0];
+   const right=[{component:'oh-label-card',config:Object.assign({title:'Ausgewählt: '+first.label,icon:ic('house'),style:tileStyle('90px',first.color)},first.temp?{item:first.temp}:{},nav(first)),slots:{}}]
+    .concat(lightsOf(first).slice(0,4).map(n=>lightKids(ITEMS.find(i=>i.name===n),tileStyle,first.color)).reduce((x,y)=>x.concat(y),[]));
+   R.push(row([col({b:100,m:66,l:66},[row(rooms.map(r=>rt(r,W3,'96px')))]),col({b:100,m:33,l:33},right)]));push(extra);break}
+  case 'tabs':{
+   R.push(row([col(100,[dv({display:'flex',gap:'8px',flexWrap:'wrap'},rooms.map((r,k)=>({component:'oh-button',config:Object.assign({text:r.label,round:true,fill:k===0,outline:k!==0,small:true},nav(r)),slots:{}})))])]));
+   const f=rooms[0],hs=tileStyle('180px',f.color);
+   if(f.img)Object.assign(hs,{background:'linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.1)),url('+f.img+') center/cover',color:'#fff'});
+   R.push(row([col(100,[{component:'oh-label-card',config:Object.assign({title:f.label,style:Object.assign(hs,{fontSize:'26px'})},f.temp?{item:f.temp}:{},nav(f)),slots:{}}])]));
+   const fi=roomItems(f).map(n=>ITEMS.find(i=>i.name===n)).filter(Boolean);
+   push(fi.filter(i=>kindOf(i)!=='andere').slice(0,8).map(i=>col(W,kidsOf(i,tileStyle,f.color))).concat(f.set?[thermoCol(f,W,dbl,tileStyle)]:[]).concat(mediaOf(rkey(f)).map(m=>mediaTile(m,W,dbl,tileStyle))));
+   chipRow();push(extra);break}
+  case 'media':{
+   R.push(row([col(100,header(30))]));
+   const md=media.filter(m=>m.n||m.p);
+   push(md.map(m=>mediaTile(m,{b:100,m:50,l:50},dbl,tileStyle)));
+   if(!md.length)R.push(row([col(100,[lbl('Lege in Schritt 3 Mediengeräte an, sie stehen hier gross im Mittelpunkt.',{color:ink,opacity:'.7'})])]));
+   chipRow();push(rooms.map(r=>rt(r,W,'90px')));push(extra);break}
+  case 'bento':{
+   R.push(row([col(100,header(26))]));
+   const t=[];
+   if(we)t.push(col(dbl(W),[{component:'oh-label-card',config:{title:'Wetter',icon:ic('cloud_sun'),item:we,style:Object.assign(tileStyle('130px',weColor),weColor?{}:{background:'linear-gradient(135deg,#3b6cf5,#2a3fc0)',color:'#fff',fontSize:'20px'})},slots:{}}]));
+   const ls=lightSum();if(ls)t.push(col(W,[ls]));
+   if(sct)t.push(col(W,[sct]));else if(al)t.push(col(W,[{component:'oh-label-card',config:{title:'Sicherheit',item:al,style:tileStyle(undefined,alColor)},slots:{}}]));
+   scList.forEach((x,k)=>{const c=scCard(x,1);if(k===0&&!x.color){c.config.style.background='linear-gradient(135deg,#f472b6,#a855f7)';c.config.style.color='#fff'}t.push(col(k===0?dbl(W):W,[c]))});
+   rooms.forEach((r,k)=>t.push(rt(r,k%5===0?dbl(W):W,'110px')));
+   push(t.concat(extra));break}
+  case 'alert':{
+   R.push(row([col(100,header(30))]));
+   const t=[];if(sct)t.push(col(dbl(W),[Object.assign({},sct,{config:Object.assign({},sct.config,{style:Object.assign({},sct.config.style,{minHeight:'140px',fontSize:'20px'})})})]));
+   if(al)t.push(col(W,[{component:'oh-label-card',config:{title:'Alarm',icon:ic('lock_shield'),item:al,style:tileStyle('140px',alColor)},slots:{}}]));
+   const ls=lightSum();if(ls)t.push(col(W,[ls]));
+   push(t);R.push(row([col(100,[fl('Räume')])]));push(rooms.map(r=>rt(r,W,'72px')));push(extra.filter((x,k)=>true));break}
+  case 'side':{
+   const left=[];floorsOf().forEach(([n,rs])=>{left.push(fl(n));rs.forEach((r,k)=>left.push({component:'oh-button',config:Object.assign({text:r.label,fill:k===0&&n===floorsOf()[0][0],outline:!(k===0&&n===floorsOf()[0][0]),style:{marginBottom:'6px',justifyContent:'flex-start'}},nav(r)),slots:{}}))});
+   const f=rooms[0],fi=roomItems(f).map(n=>ITEMS.find(i=>i.name===n)).filter(Boolean).filter(i=>kindOf(i)!=='andere').slice(0,6);
+   const rightRows=[row([col(100,[lbl(f.label,{fontSize:'34px',fontWeight:'800',color:ink})])])];
+   const rc=(f.temp?[col(W3,[{component:'oh-label-card',config:{title:'Temperatur',icon:ic('thermometer'),item:f.temp,style:tileStyle('110px',f.color)},slots:{}}])]:[]).concat(fi.map(i=>col(W3,kidsOf(i,tileStyle,f.color))));
+   if(rc.length)rightRows.push(row(rc));
+   if(scList.length)rightRows.push(row(scList.map(x=>col({b:50,m:25,l:25},[scBtn(x)]))));
+   const ch=chips();if(ch.length)rightRows.push(row(ch.map(c=>col(W3,[c]))));
+   R.push(row([col({b:100,m:25,l:25},left),col({b:100,m:75,l:75},rightRows)]));push(extra);break}
+  case 'floors':{
+   const left=[row([col(100,header(28))])];
+   floorsOf().forEach(([n,rs])=>{left.push(row([col(100,[fl(n)])]));left.push(row(rs.map(r=>rt(r,{b:50,m:33,l:33},'96px'))))});
+   const sum=[{component:'oh-label-card',config:{title:'Das ganze Haus',icon:ic('house_alt'),style:tileStyle('80px')},slots:{}}];
+   const ls=lightSum();if(ls)sum.push(ls);if(sct)sum.push(sct);if(we)sum.push({component:'oh-label-card',config:{title:'Draussen',item:we,style:tileStyle(undefined,weColor)},slots:{}});
+   R.push(row([col({b:100,m:66,l:66},left),col({b:100,m:33,l:33},sum)]));push(extra);break}
+  case 'weather':{
+   R.push(row([col({b:100,m:50,l:50},header(34)),col({b:100,m:50,l:50},we?[{component:'oh-label-card',config:{title:'Draussen',icon:ic('cloud_sun'),item:we,style:Object.assign(tileStyle('170px',weColor),{fontSize:'22px'})},slots:{}}]:[lbl('Wähle in Schritt 3 ein Aussentemperatur-Item, es steht hier gross.',{color:ink,opacity:'.7'})])]));
+   if(lay.scenes)push(scList.map(x=>col(SW,[scBtn(x)])));
+   chipRow();push(rooms.map(r=>rt(r,W)));push(extra);break}
+  case 'two':{
+   const left=header(34);scList.forEach(x=>left.push(Object.assign(scBtn(x),{})));
+   left.forEach(n=>{if(n.component==='oh-button'){n.config.style=Object.assign({marginTop:'8px'},n.config.style||{})}});
+   const ch=chips();
+   R.push(row([col({b:100,m:33,l:33},left),col({b:100,m:66,l:66},[row(rooms.map(r=>rt(r,W2,'100px')).concat(ch.map(c=>col(W2,[c]))))])]));push(extra);break}
+  case 'active':{
+   R.push(row([col(100,header(32))]));chipRow();
+   R.push(row([col(100,[fl('Gerade an')])]));
+   const act=rooms.filter(r=>lightsOf(r).length);
+   push(act.map(r=>{const c=col(W,[roomTile(r,'110px')]);c.config.visible='='+cntExp(lightsOf(r))+'>0';return c}));
+   if(allLights.length)R.push(row([col(100,[Object.assign(lbl('Alles ruhig, kein Licht an.',{color:ink,opacity:'.7'}),{})])]));
+   if(allLights.length)R[R.length-1].slots.default[0].config.visible='='+cntExp(allLights)+'===0';
+   R.push(row([col(100,[fl('Alle Räume')])]));push(rooms.map(r=>rt(r,W,'72px')));push(extra);break}
+  case 'photobig':{
+   R.push(row([col(100,header(32))]));chipRow();
+   const f=rooms[0];
+   R.push(row([col({b:100,m:66,l:66},[roomTile(f,'420px',true)]),col({b:100,m:33,l:33},[row(rooms.slice(1).map(r=>rt(r,W2,'130px')))])]));push(extra);break}
+  case 'photo':{
+   R.push(row([col(100,header(32))]));chipRow();
+   push(rooms.map(r=>rt(r,W,'150px')));push(extra);break}
+  case 'list':{
+   R.push(row([col(100,header(a==='list'&&lay.greeting?40:34))]));chipRow();
+   if(lay.scenes)push(scList.map(x=>col(SW,[scBtn(x)])));
+   push(rooms.map(r=>rt(r,W,'72px')));push(extra);break}
+  case 'hero':{
+   R.push(row([col(100,header(40))]));
+   if(lay.scenes)push(scList.map((x,k)=>col(SW,[scCard(x,k)])));
+   chipRow();push(rooms.map(r=>rt(r,W)));push(extra);break}
+  default:{ // grid: Räume nach Stockwerk
+   R.push(row([col(100,header(30))]));
+   if(lay.scenes)push(scList.map(x=>col(SW,[scBtn(x)])));
+   chipRow();
+   const fs=floorsOf();fs.forEach(([n,rs])=>{if(fs.length>1)R.push(row([col(100,[fl(n)])]));push(rs.map(r=>rt(r,W)))});
+   push(extra);}
+ }
+ const blocks=[{component:'oh-block',config:{style:Object.assign({},style,{padding:'18px'})},slots:{default:R}}];
  usedWidgets().filter(x=>x.full).forEach(x=>blocks.push({component:'oh-block',config:{style},slots:{default:[row([col(100,[wgNode(x)])])]}}));
- const label=$('pt').value.trim()||lay.name;
- const uid=mainUid();
+ const uid=home;
  return{uid,component:'oh-layout-page',config:Object.assign({label,sidebar:$('sbar').checked,dashboardgenerator:JSON.stringify(saveState())},$('nonav').checked?{hideNavbar:true,hideSidebarIcon:true}:{}),tags:['dashboardgenerator'],props:{parameters:[],parameterGroups:[]},slots:{default:blocks}};
 }
 /* ---------- Vorschau (Schritt 4) ---------- */
@@ -585,20 +714,26 @@ let pvk='quer';
 const pvWidth=()=>st.dev==='alle'?PVS.find(x=>x[0]===pvk)[2]:DEVW[st.dev];
 const pvVal=v=>{if(typeof v!=='string'||v[0]!=='=')return v;
  let m=/\?"([^"]*)":"([^"]*)"$/.exec(v);if(m)return m[2];
- if(/Guten/.test(v))return 'Guten Tag';if(/Alles geschlossen/.test(v))return 'Alles geschlossen';if(/dayjs/.test(v))return 'heutiges Datum';return '(live aus openHAB)'};
+ if(/Guten/.test(v))return 'Guten Abend'+(/', ([^.']*)\./.exec(v)?', '+/', ([^.']*)\./.exec(v)[1]+'.':'.');if(/HH:mm/.test(v))return dayjsPv();if(/Lichter an|Licht an/.test(v))return 'Licht aus';if(/Draussen/.test(v))return 'Draussen 3 °C.';if(/Alles aus/.test(v))return 'Alles aus';if(/Alles geschlossen/.test(v))return 'Alles geschlossen';if(/"offen"/.test(v))return 'geschlossen';if(/in Ordnung/.test(v))return 'in Ordnung';if(/dayjs/.test(v))return 'heutiges Datum';return '(live aus openHAB)'};
+const dayjsPv=()=>{const d=new Date(),z=n=>('0'+n).slice(-2);return z(d.getHours())+':'+z(d.getMinutes())+' · '+z(d.getDate())+'.'+z(d.getMonth()+1)+'.'+d.getFullYear()};
+const pvSample=n=>{const it=ITEMS.find(i=>i.name===n)||{},t=it.type||'',L=(lab(it)+' '+n).toLowerCase();
+ if(/Temperature/.test(t)||/temp/.test(L))return '21,5 °';if(/Dimensionless/.test(t)||/feucht|humid/.test(L))return '45 %';if(/^Dimmer/.test(t))return '60 %';
+ if(t==='Contact')return 'zu';if(t==='Switch')return 'aus';if(/alarm|sicher/.test(L))return 'aus';if(/^Number/.test(t))return '12';return '–'};
 const pvStyle=o=>{const r={};Object.keys(o||{}).forEach(k=>r[k]=pvVal(o[k]));return r};
 function pvNode(n){
  const c=n.config||{},kids=((n.slots||{}).default||[]).map(pvNode).join('');
  switch(n.component){
   case 'oh-block':return '<section class="blk" style="'+esc(css(pvStyle(c.style)))+'">'+(c.title?'<h3>'+esc(pvVal(c.title))+'</h3>':'')+kids+'</section>';
   case 'oh-grid-row':return '<div class="rw">'+kids+'</div>';
-  case 'oh-grid-col':{const W=pvWidth(),pc=W>=1024?c.large:W>=720?c.medium:c.width;return '<div style="flex:0 0 calc('+(+pc)+'% - 10px);min-width:0">'+kids+'</div>'}
-  case 'oh-label-card':return '<div class="tile" style="'+esc(css(pvStyle(c.style)))+'"><b>'+esc(c.title||'')+'</b>'+(c.item?'<small>Item: '+esc(c.item)+'</small>':c.footer?'':'<small>kein Item verknüpft</small>')+(c.footer?'<small>'+esc(pvVal(c.footer))+'</small>':'')+(c.action==='command'&&c.actionItem?'<small>Antippen schaltet '+esc(c.actionItem)+'</small>':'')+(c.actionPage?'<small>öffnet Seite '+esc(c.actionPage.replace(/^page:/,''))+'</small>':'')+'</div>';
-  case 'oh-toggle-card':return '<div class="tile" style="'+esc(css(c.style))+'"><b>'+esc(c.title||'')+'</b><small>Schalter, Item: '+esc(c.item||'')+'</small></div>';
-  case 'oh-button':return '<div class="btn" style="'+esc(css(pvStyle(c.style)))+'">'+esc(c.text||'')+'<small>'+(c.action==='navigate'?'öffnet '+esc(String(c.actionPage||'').replace(/^page:/,'')):c.action==='popup'?'öffnet Popup '+esc(String(c.actionModal||'').replace(/^widget:/,'')):'sendet '+esc(pvVal(c.actionCommand)||'')+' an '+esc(c.actionItem||''))+'</small></div>';
-  case 'oh-player-card':return '<div class="tile" style="'+esc(css(pvStyle(c.style)))+'"><b>Wiedergabe</b><small>⏮ ⏯ ⏭  Item '+esc(c.item||'')+'</small></div>';
+  case 'oh-grid-col':{const W=pvWidth(),pc=W>=1024?c.large:W>=720?c.medium:c.width;return '<div class="pcol" style="flex:0 0 calc('+(+pc)+'% - 10px);min-width:0'+(c.visible&&/>0$/.test(c.visible)?';display:none':'')+'">'+kids+'</div>'}
+  case 'oh-label-card':return '<div class="tile" style="'+esc(css(pvStyle(c.style)))+'">'+(c.icon?'<i class="pvi"></i>':'')+'<b>'+esc(c.title||'')+'</b>'+(c.item?'<span class="pvv">'+esc(pvSample(c.item))+'</span>':'')+(c.footer?'<small>'+esc(pvVal(c.footer))+'</small>':'')+'</div>';
+  case 'oh-toggle-card':return '<div class="tile" style="'+esc(css(pvStyle(c.style)))+'"><b>'+esc(c.title||'')+'</b><small>Aus</small></div>';
+  case 'oh-button':return '<div class="btn'+(c.outline&&!c.fill?' ol':'')+(c.small?' sm':'')+'" style="'+esc(css(pvStyle(c.style)))+'">'+esc(c.text||'')+'</div>';
+  case 'oh-player-card':return '<div class="tile" style="'+esc(css(pvStyle(c.style)))+'"><b>Wiedergabe</b><span class="pvv" style="font-size:20px">⏮  ⏯  ⏭</span></div>';
+  case 'Label':return '<div style="'+esc(css(pvStyle(c.style)))+'">'+esc(pvVal(c.text))+'</div>';
+  case 'div':return '<div style="'+esc(css(pvStyle(c.style)))+'">'+kids+'</div>';
   case 'oh-slider':return '<div class="sld"><i></i></div>';
-  case 'oh-stepper-card':return '<div class="tile" style="'+esc(css(pvStyle(c.style)))+'"><b>'+esc(c.title||'')+'</b><small>– 21 ° +  (Item '+esc(c.item||'')+')</small></div>';
+  case 'oh-stepper-card':return '<div class="tile" style="'+esc(css(pvStyle(c.style)))+'"><b>'+esc(c.title||'')+'</b><span class="pvv">21,0 °</span><div class="pvstep"><span>–</span><span>+</span></div></div>';
  }
  if((n.component||'').indexOf('widget:')===0)return '<div class="tile" style="border:2px dashed #999"><b>Eigenes Widget</b><small>'+esc(n.component.slice(7))+'</small>'+Object.keys(c).map(k=>'<small>'+esc(k)+' = '+esc(c[k])+'</small>').join('')+'</div>';
  return kids;
@@ -614,8 +749,12 @@ function drawPreview(){
  $('pvsel').style.display=st.dev==='alle'?'':'none';
  $('pvsel').innerHTML=PVS.map(x=>'<button data-pv="'+x[0]+'" aria-pressed="'+(x[0]===pvk)+'">'+x[1]+'</button>').join('');$('pv').style.background=bg;$('pv').style.padding='14px';$('pv').style.borderRadius='18px';
  $('pvlay').innerHTML='<div><b>Vorlage '+lay.nr+': '+esc(lay.name)+'</b><br><small class="h">'+esc(lay.desc)+'. Wechselst du oben die Vorlage, ändern sich Farben und Aufbau hier.</small></div>';
- const rp=buildRoomPages();
- $('pv').innerHTML=((page.slots||{}).default||[]).map(pvNode).join('')+rp.map(q=>'<h4 class="rph">Raumseite «'+esc(q.config.label)+'» (öffnet beim Antippen der Kachel)</h4>'+q.slots.default.map(pvNode).join('')).join('');
+ const rp=buildRoomPages(),all=[page].concat(rp);
+ if(pvPage>=all.length)pvPage=0;
+ const render=q=>((q.slots||{}).default||[]).map(pvNode).join('');
+ const tsc=180/pvWidth();
+ $('pvthumbs').innerHTML=all.length>1?all.map((q,k)=>'<button type="button" class="pvth" data-pg="'+k+'" aria-pressed="'+(k===pvPage)+'"><div class="sc" style="background:'+esc(bg)+'"><div style="width:'+pvWidth()+'px;transform:scale('+tsc+');padding:14px">'+render(q)+'</div></div><b>'+(k===0?'Startseite':'Raum: '+esc(q.config.label))+'</b></button>').join(''):'';
+ $('pv').innerHTML=render(all[pvPage]);
  const li=[];
  li.push('Seite: <b>'+esc(page.config.label)+'</b> (Kennung <code>'+esc(page.uid)+'</code>), Layout «'+esc(lay.name)+'», '+DEV[st.dev][0]+', '+(MODES.find(m=>m[0]===st.mode)||[])[1]);
  if((lay.archetype==='photo'||lay.archetype==='photobig'))li.push(rooms.filter(r=>r.img).length+' von '+rooms.length+' Räumen mit eigenem Foto (Ordner conf/html/dashboardgenerator)');
@@ -636,6 +775,8 @@ function drawPreview(){
  if(!lay.scenes&&sc.length)li.push('<span class="wn">Dieses Layout zeigt keine Szenen-Schalter, sie werden nicht eingebaut.</span>');
  $('sum').innerHTML=li.map(x=>'<li>'+x+'</li>').join('');
 }
+let pvPage=0;
+$('pvthumbs').onclick=e=>{const b=e.target.closest('[data-pg]');if(b){pvPage=+b.dataset.pg;drawPreview()}};
 $('pvsel').onclick=e=>{const b=e.target.closest('button');if(b){pvk=b.dataset.pv;drawPreview()}};
 let pvTimer=null;
 function schedulePreview(){$('okpv').checked=false;syncMake();clearTimeout(pvTimer);pvTimer=setTimeout(drawPreview,150)}
