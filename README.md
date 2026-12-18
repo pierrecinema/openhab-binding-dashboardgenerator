@@ -1,3 +1,5 @@
+<img src="docs/logo.png" width="120" alt="Dashboard Generator logo" align="right">
+
 # Dashboard Generator Binding [5.0.0.0;6.0.0.0)
 
 Build modular Main UI dashboards by clicking together layouts from small preview images.
