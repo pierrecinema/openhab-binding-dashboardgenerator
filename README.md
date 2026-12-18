@@ -10,7 +10,7 @@ The page uses the login of the administrator who opened it, the same way Main UI
 2. Open the address shown in its channel **Generator Page**, for example `http://openhab:8080/dashboardgenerator/`, while logged in as administrator.
 3. Click a layout, choose device and look, check the rooms and items, press **Seite in openHAB erstellen**.
 
-Status: version 0.6.0. See [docs/SPEZIFIKATION.md](docs/SPEZIFIKATION.md).
+Status: version 0.7.0. See [docs/SPEZIFIKATION.md](docs/SPEZIFIKATION.md).
 
 ## Several items per room
 
@@ -27,6 +27,10 @@ Each layout brings the colors of its design. In step 2 you can set one tile colo
 ## Room pages
 
 Every room gets its own page with sections for light, climate, sensors and media, built from the items of the semantic model. Lights glow when on, open windows turn orange, and a thermostat with plus, minus and presets appears when the room has a target temperature item. The start page can have a header bar with greeting, date, alarm and outside temperature.
+
+## Media, security and metal looks
+
+Media devices get on/off, volume, play/pause and an optional remote control popup. The security tile lists open windows and doors. Besides colors, every tile can have a brushed metal look (aluminium, silver, stainless steel, titanium, gold, rose gold, brass, copper). Dashboards made with the generator can be loaded again in step 1 and changed.
 
 ## Photos for photo tiles
 

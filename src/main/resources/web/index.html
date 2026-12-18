@@ -78,6 +78,9 @@ a{color:#0a58ca}
 
  <div id="inputs">
  <h2>1 Layout wählen <small class="h" id="lcount"></small></h2>
+ <div class="card" id="editbox" style="display:none;margin-bottom:12px"><label for="edit" style="margin-top:0">Bestehendes Dashboard weiter bearbeiten</label>
+  <div style="display:flex;gap:8px"><select id="edit" style="flex:1"></select><button type="button" id="edit-go">Laden</button></div>
+  <small class="h">Lädt alle Einstellungen eines Dashboards, das mit dem Generator erstellt wurde. Danach änderst du, was du willst, und ersetzt die Seite.</small></div>
  <div class="gal" id="gal"></div>
 
  <h2>2 Einstellungen</h2>
@@ -92,6 +95,12 @@ a{color:#0a58ca}
   <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="auto" checked style="width:22px;height:22px"> Raumseiten automatisch aus dem Modell erstellen</label>
   <small class="h">Jeder Raum bekommt eine Seite mit Abschnitten (Licht, Klima, Sensoren, Medien) aus seinen Items. Wenn du bei einem Raum selbst Items wählst oder eine eigene Seite einträgst, gilt das stattdessen.</small>
   <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="hdr" checked style="width:22px;height:22px"> Kopfleiste mit Gruss, Datum, Alarm und Aussentemperatur</label>
+  <label for="cols">Kacheln nebeneinander im Querformat</label><select id="cols"><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option></select>
+  <small class="h">Hochkant bleiben es 2 auf dem Handy und 3 auf dem Tablet.</small>
+  <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="icons" checked style="width:22px;height:22px"> Icons auf den Kacheln</label>
+  <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="sbar" checked style="width:22px;height:22px"> Seite im Menü links von openHAB eintragen</label>
+  <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="nonav" style="width:22px;height:22px"> Kopfzeile und Menüknopf von openHAB auf dieser Seite ausblenden</label>
+  <small class="h">Gut für ein Wand-Tablet. Zurück kommst du dann über die Knöpfe in der Kopfleiste oder über die Adresse.</small>
   <label for="nm">Name im Gruss</label><input type="text" id="nm" placeholder="zum Beispiel Anna" autocomplete="off">
   <label for="pt">Name der Seite</label><input type="text" id="pt" autocomplete="off">
  </div>
@@ -116,6 +125,11 @@ a{color:#0a58ca}
   <br><b>Eigene Widgets</b> <small class="h">Widgets aus deiner openHAB-Bibliothek, zum Beispiel selbst gebaute Kacheln. Nach der Wahl erscheinen die Felder des Widgets.</small>
   <div id="wgs"></div>
   <button type="button" id="wg-add" style="margin:6px 0 10px">+ Widget hinzufügen</button>
+  <br><b>Mediengeräte</b> <small class="h">z. B. Verstärker oder Fernseher: Ein/Aus, Lautstärke, Wiedergabe und eine Fernbedienung als Popup (ein Widget aus deiner Bibliothek).</small>
+  <div id="media"></div>
+  <button type="button" id="md-add" style="margin:6px 0 10px">+ Mediengerät hinzufügen</button>
+  <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="sec" checked style="width:22px;height:22px"> Sicherheits-Kachel: zeigt alle offenen Fenster und Türen</label>
+  <small class="h" id="sech"></small>
   <br><b>Thermostat-Voreinstellungen</b> <small class="h">Kalt, Normal und Warm als Knöpfe unter der Soll-Temperatur. Das Soll-Item wählst du pro Raum.</small>
   <div class="hdrrow" style="grid-template-columns:repeat(3,1fr)"><input type="number" id="tk" value="16" aria-label="Kalt"><input type="number" id="tn" value="21" aria-label="Normal"><input type="number" id="tw" value="24" aria-label="Warm"></div>
   <br><b>Knöpfe in der Kopfleiste</b> <small class="h">Name und Seite, z. B. «Dashboards» mit deiner Übersichtsseite. Leer lassen, wenn du keine willst.</small>
@@ -167,6 +181,12 @@ const COLS=[
  {id:'himmel',n:'Himmelblau',bg:'#cfe3fb',ink:'#10233d'},{id:'mint',n:'Mint',bg:'#cfe9dc',ink:'#10301f'},
  {id:'anthrazit',n:'Anthrazit',bg:'#394056',ink:'#ffffff'},{id:'schwarz',n:'Schwarz',bg:'#16181f',ink:'#ffffff'},
  {id:'glas',n:'Glas',bg:'rgba(255,255,255,.18)',ink:'#ffffff'}];
+const BR='repeating-linear-gradient(0deg,rgba(255,255,255,.08) 0 1px,rgba(0,0,0,.04) 1px 2px,transparent 2px 4px),';
+const MET=(id,n,a,b,c,d,ink)=>({id,n,ink,metal:1,bg:BR+'linear-gradient(135deg,'+a+','+b+' 45%,'+c+' 60%,'+d+')'});
+COLS.push(MET('alu','Alu gebürstet','#e4e5e8','#b4b7bd','#eceef0','#a3a6ac','#1c1c1e'),MET('silber','Silber','#f6f6f8','#c9cbd0','#ffffff','#b5b8be','#1c1c1e'),
+ MET('edelstahl','Edelstahl','#cfd2d6','#8f949b','#d9dbde','#7d8289','#111111'),MET('titan','Titan dunkel','#6b6f78','#3c3f46','#767a83','#2e3036','#ffffff'),
+ MET('gold','Gold gebürstet','#f6e3a1','#c9a24a','#f8e7b0','#b08a33','#2b1f05'),MET('rosegold','Roségold','#f4d3c4','#c99582','#f7ddd1','#b07e6b','#2b140c'),
+ MET('messing','Messing','#e8d49a','#a88a3e','#efdcaa','#8f7330','#2b1f05'),MET('kupfer','Kupfer','#e9b48f','#b06a3f','#f0c2a0','#93562f','#2b1206'));
 function colorOf(sel){
  if(!sel)return null;
  const c=COLS.find(x=>x.id===sel);if(c)return c;
@@ -176,7 +196,7 @@ function colorOf(sel){
 function swRow(kind,idx,cur){
  const t=(id,bg,cls,n)=>'<button type="button" class="dot'+cls+(cur===id?' on':'')+'" style="background:'+bg+'" data-sw="'+kind+'|'+idx+'|'+id+'" title="'+n+'" aria-label="'+n+'"></button>';
  return '<span class="sw"><small>Farbe</small><button type="button" class="dot none'+(!cur?' on':'')+'" data-sw="'+kind+'|'+idx+'|" title="Wie im Layout" aria-label="Wie im Layout">∅</button>'
-  +COLS.map(c=>t(c.id,c.bg,'',c.n)).join('')
+  +COLS.filter(c=>!c.metal).map(c=>t(c.id,c.bg,'',c.n)).join('')+'<small style="margin-left:6px">Metall</small>'+COLS.filter(c=>c.metal).map(c=>t(c.id,c.bg,'',c.n)).join('')
   +'<input type="color" class="dotc" value="'+(/^#/.test(cur||'')?cur:'#ffffff')+'" data-swc="'+kind+'|'+idx+'" aria-label="Eigene Farbe"></span>';
 }
 function drawSw(){$('sw-tile').innerHTML=swRow('tile',0,st.tileC);$('sw-page').innerHTML=swRow('page',0,st.pageC);$('sw-al').innerHTML=swRow('al',0,alColor);$('sw-we').innerHTML=swRow('we',0,weColor)}
@@ -184,6 +204,7 @@ function setColor(kind,idx,val){
  if(kind==='room'){ROOMS[idx].color=val;drawRooms()}
  else if(kind==='scene'){scenes[idx].color=val;drawScenes()}
  else if(kind==='custom'){customs[idx].color=val;drawCustoms()}
+ else if(kind==='media'){media[idx].color=val;drawMedia()}
  else if(kind==='al')alColor=val;else if(kind==='we')weColor=val;
  else if(kind==='tile')st.tileC=val;else if(kind==='page')st.pageC=val;
  drawSw();
@@ -259,7 +280,11 @@ async function load(){
   const pgm=PAGES.find(p=>p.config&&p.config.label===lab(l));
   return{name:l.name,label:lab(l),temp:t?t.name:'',page:pgm?pgm.uid:'',items:[],use:true,tl:t?lab(t)+' ('+t.name+')':'',set:so?so.name:'',sl:so?lab(so)+' ('+so.name+')':''};
  });
- drawRooms();
+ drawRooms();drawMedia();
+ const gp=PAGES.filter(p=>p.config&&typeof p.config.dashboardgenerator==='string');
+ $('editbox').style.display=gp.length?'':'none';
+ $('edit').innerHTML=gp.map(p=>'<option value="'+esc(p.uid)+'">'+esc((p.config.label||p.uid)+' ('+p.uid+')')+'</option>').join('');
+ const cs=ITEMS.filter(i=>i.type==='Contact').length;$('sech').textContent=cs?cs+' Fenster- und Türkontakte gefunden'+(cs>20?', die ersten 20 werden verwendet.':'.'):'Keine Kontakte (Contact-Items) gefunden, die Kachel entfällt.';
 }
 const isPhoto=()=>{const l=LAY.find(x=>x.id===st.lay);return !!l&&(l.archetype==='photo'||l.archetype==='photobig')};
 function imgRow(r,i){
@@ -321,6 +346,10 @@ $('ar-add').onclick=()=>{
  ROOMS.push({name:'',set:'',sl:'',items:[],label:n,temp:nameOf($('ar-t').value),page:pu,use:true,custom:true,tl:$('ar-t').value});
  $('ar-n').value=$('ar-t').value=$('ar-p').value='';drawRooms();
 };
+$('edit-go').onclick=async()=>{const u=$('edit').value;if(!u)return;const r=await api('GET','/rest/ui/components/ui:page/'+u);
+ let o=null;try{o=JSON.parse(r.data.config.dashboardgenerator)}catch(e){}
+ if(!r.ok||!loadState(o)){msg('Die Einstellungen dieser Seite konnten nicht geladen werden.','er');return}
+ msg('Einstellungen von <b>'+esc(u)+'</b> geladen. Ändere, was du willst, und ersetze danach die Seite.','ok')};
 const UPERR={forbidden:'Nicht erlaubt. Als Administrator anmelden oder bei Schritt 5 einen Token eintragen.',type:'Nur JPEG, PNG oder WebP.','too-large':'Das Bild ist zu gross.',write:'Der Server konnte das Bild nicht speichern.'};
 function shrink(file){
  return new Promise((ok,no)=>{
@@ -365,7 +394,48 @@ function drawScenes(){
  $('scenes').innerHTML=scenes.map((s,i)=>'<div class="room" style="grid-template-columns:1fr 1fr 90px"><input type="text" data-sl="'+i+'" value="'+esc(s.l)+'" placeholder="Name, z. B. Kino"><input type="text" data-si="'+i+'" list="dl-sw" value="'+esc(s.i)+'" placeholder="Item suchen" autocomplete="off"><input type="text" data-sc="'+i+'" value="'+esc(s.c)+'" aria-label="Befehl"><div style="grid-column:1/-1">'+swRow('scene',i,s.color)+'</div></div>').join('');
 }
 $('sc-add').onclick=()=>{scenes.push({l:'',i:'',c:'ON'});drawScenes()};
-let customs=[];
+let customs=[],media=[];
+const FIELDS=['nm','pt','al','we','tk','tn','tw','hb1l','hb1p','hb2l','hb2p','cols'],CHECKS=['auto','hdr','icons','sbar','nonav','sec'];
+function saveState(){
+ const f={},c={};FIELDS.forEach(k=>f[k]=$(k).value);CHECKS.forEach(k=>c[k]=$(k).checked);
+ return{v:1,st,f,c,alColor,weColor,rooms:ROOMS,scenes,customs,media,widgets:widgetsUsed.map(x=>({w:x.w,full:x.full,vals:x.vals,extra:x.extra,params:x.params}))};
+}
+function loadState(o){
+ if(!o||o.v!==1)return false;
+ Object.assign(st,o.st||{});FIELDS.forEach(k=>{if(o.f&&o.f[k]!==undefined)$(k).value=o.f[k]});CHECKS.forEach(k=>{if(o.c&&o.c[k]!==undefined)$(k).checked=o.c[k]});
+ $('pt').dataset.edited='1';alColor=o.alColor||'';weColor=o.weColor||'';
+ ROOMS=o.rooms||ROOMS;scenes=o.scenes||scenes;customs=o.customs||[];media=o.media||[];widgetsUsed=o.widgets||[];
+ draw();drawRooms();drawScenes();drawCustoms();drawMedia();drawWidgets();drawSw();drawPreview();return true;
+}
+const rkey=r=>r.name||r.label;
+function drawMedia(){
+ const ro='<option value="">Startseite</option>'+ROOMS.map(r=>'<option value="'+esc(rkey(r))+'">'+esc(r.label)+'</option>').join('');
+ $('media').innerHTML=media.map((m,i)=>'<div class="wgcard"><div class="room" style="grid-template-columns:1fr 1fr auto"><input type="text" data-mf="n" data-mx="'+i+'" value="'+esc(m.n)+'" placeholder="Name, z. B. Verstärker" aria-label="Name des Geräts"><select data-mf="room" data-mx="'+i+'" aria-label="Wo">'+ro.replace('value="'+esc(m.room)+'"','value="'+esc(m.room)+'" selected')+'</select><button type="button" data-mr="'+i+'">Entfernen</button>'
+  +'<input type="text" data-mf="p" data-mx="'+i+'" list="dl-sw" value="'+esc(m.p)+'" placeholder="Ein/Aus-Item" autocomplete="off" aria-label="Ein/Aus-Item">'
+  +'<input type="text" data-mf="v" data-mx="'+i+'" list="dl-all" value="'+esc(m.v)+'" placeholder="Lautstärke-Item (optional)" autocomplete="off" aria-label="Lautstärke-Item"><span></span>'
+  +'<input type="text" data-mf="pl" data-mx="'+i+'" list="dl-all" value="'+esc(m.pl)+'" placeholder="Player-Item für Play/Pause (optional)" autocomplete="off" aria-label="Player-Item">'
+  +'<input type="text" data-mf="pop" data-mx="'+i+'" list="dl-wg" value="'+esc(m.pop)+'" placeholder="Fernbedienung: Widget (optional)" autocomplete="off" aria-label="Widget für die Fernbedienung"><span></span></div>'+swRow('media',i,m.color)+'</div>').join('');
+}
+$('md-add').onclick=()=>{media.push({n:'',room:'',p:'',v:'',pl:'',pop:''});drawMedia()};
+$('media').addEventListener('change',e=>{const d=e.target.dataset;if(d.mx!==undefined)media[d.mx][d.mf]=e.target.value});
+$('media').addEventListener('click',e=>{const r=e.target.dataset.mr;if(r!==undefined){media.splice(+r,1);drawMedia()}});
+function mediaTile(m,W,dbl,ts){
+ const p=nameOf(m.p),v=nameOf(m.v),pl=nameOf(m.pl),pop=(m.pop||'').trim(),b=ts(undefined,m.color),kids=[];
+ if(p){const on=onExp(p);kids.push({component:'oh-label-card',config:{title:m.n||lab(ITEMS.find(i=>i.name===p)||{name:p}),icon:ic('tv'),footer:cond(on,'An','Aus'),action:'command',actionItem:p,actionCommand:'=('+on+')?"OFF":"ON"',style:Object.assign({},b,{boxShadow:cond(on,'0 0 0 2px #ffc94d','none')})},slots:{}})}
+ else kids.push({component:'oh-label-card',config:{title:m.n||'Medien',icon:ic('tv'),style:b},slots:{}});
+ if(v)kids.push({component:'oh-slider',config:{item:v,min:0,max:100,step:1,releaseOnly:true},slots:{}});
+ if(pl)kids.push({component:'oh-player-card',config:{item:pl,style:b},slots:{}});
+ if(pop)kids.push({component:'oh-button',config:{text:'Fernbedienung',fill:true,action:'popup',actionModal:'widget:'+pop},slots:{}});
+ return col(pl?dbl(W):W,kids);
+}
+const mediaOf=key=>media.filter(m=>(m.n||m.p)&&(m.room||'')===key);
+const contacts=()=>ITEMS.filter(i=>i.type==='Contact').slice(0,20);
+function secTile(ts){
+ const cs=contacts();if(!cs.length)return null;
+ const parts='('+cs.map(c=>"(items['"+c.name+"'].state==='OPEN'?'"+noq(lab(c))+", ':'')").join('+')+')';
+ const b=ts();
+ return{component:'oh-label-card',config:{title:'Fenster und Türen',icon:ic('house_alt'),footer:'=('+parts+'.length?'+parts+".slice(0,-2)+' offen':'Alles geschlossen')",style:Object.assign({},b,{background:cond(parts+'.length>0',OFFC,b.background),color:cond(parts+'.length>0',OFFT,b.color)})},slots:{}};
+}
 function drawCustoms(){
  $('customs').innerHTML=customs.map((c,i)=>'<div class="room" style="grid-template-columns:1fr 1fr auto"><input type="text" data-cl="'+i+'" value="'+esc(c.l)+'" placeholder="Name, z. B. Strom" aria-label="Name der Kachel"><input type="text" data-ci="'+i+'" list="dl-all" value="'+esc(c.i)+'" placeholder="Item suchen" autocomplete="off" aria-label="Item der Kachel"><button type="button" data-cr="'+i+'">Entfernen</button><div style="grid-column:1/-1">'+swRow('custom',i,c.color)+'</div></div>').join('');
 }
@@ -407,8 +477,9 @@ function layoutCtx(){
  const lay=LAY.find(l=>l.id===st.lay),p=palette(lay,st.mode),dev=DEV[st.dev];
  const a=lay.archetype;
  let W;
- if(dev[1]===0){W=a==='list'?{b:100,m:50,l:50}:{b:50,m:33,l:25}}
- else{let c=dev[1];if(a==='list')c=1;else if(a==='bento'||a==='photo'||a==='photobig')c=Math.max(2,c);W={b:100/c,m:100/c,l:100/c}}
+ const nc=+$('cols').value||4;
+ if(dev[1]===0){W=a==='list'?{b:100,m:50,l:50}:{b:50,m:33,l:100/nc}}
+ else{let c=dev[1]>=3?nc:dev[1];if(a==='list')c=1;else if(a==='bento'||a==='photo'||a==='photobig')c=Math.max(2,c);W={b:100/c,m:100/c,l:100/c}}
  const dbl=o=>({b:Math.min(100,o.b*2),m:Math.min(100,o.m*2),l:Math.min(100,o.l*2)});
  const nsc=scenes.filter(x=>x.l&&nameOf(x.i)).length,sp=n=>Math.max(25,100/Math.max(1,Math.min(4,n)));
  const SW=dev[1]===0?{b:nsc===1?100:50,m:sp(Math.min(3,nsc)),l:sp(nsc)}:{b:sp(nsc),m:sp(nsc),l:sp(nsc)};
@@ -420,13 +491,14 @@ function mainUid(){const lay=LAY.find(l=>l.id===st.lay);return 'gen_'+slug(lay.i
 const pageUid=v=>{const m=/\(([^()]+)\)\s*$/.exec(v||'');return m?m[1]:((PAGES.find(p=>p.uid===(v||'').trim())||{}).uid||'')};
 const roomUid=r=>mainUid()+'_'+(slug(r.label)||'raum');
 const OFFC='#ff8a5c',OFFT='#3a1004';
+const ic=x=>$('icons').checked?'f7:'+x:undefined;
 const onExp=n=>"(items['"+n+"'].state==='ON'||Number((''+items['"+n+"'].state).split(',').pop())>0)";
 const cond=(t,a,b)=>'=('+t+')?"'+a+'":"'+b+'"';
 const noq=x=>String(x).replace(/["']/g,'');
 function lightKids(it,ts,color){
  const n=it.name,b=ts(undefined,color),on=onExp(n),dim=/^Dimmer/.test(it.type||'');
  const style=Object.assign({},b,{background:cond(on,'linear-gradient(135deg,#ffe9a8,#ffc94d)',b.background),color:cond(on,'#3a2a08',b.color)});
- const kids=[{component:'oh-label-card',config:Object.assign({title:lab(it),footer:cond(on,'An','Aus'),action:'command',actionItem:n,actionCommand:'=('+on+')?"OFF":"ON"',style},dim?{item:n}:{}),slots:{}}];
+ const kids=[{component:'oh-label-card',config:Object.assign({title:lab(it),icon:ic('lightbulb'),footer:cond(on,'An','Aus'),action:'command',actionItem:n,actionCommand:'=('+on+')?"OFF":"ON"',style},dim?{item:n}:{}),slots:{}}];
  if(dim)kids.push({component:'oh-slider',config:{item:n,min:0,max:100,step:5,releaseOnly:true},slots:{}});
  return kids;
 }
@@ -436,9 +508,9 @@ function statusKids(it,ts,color){
   const warn=t==='Contact'?"items['"+n+"'].state==='OPEN'":"items['"+n+"'].state==='ON'";
   const txt=t==='Contact'?'=items[\''+n+'\'].state===\'OPEN\'?"offen":items[\''+n+'\'].state===\'CLOSED\'?"geschlossen":items[\''+n+'\'].displayState':'=items[\''+n+'\'].state===\'ON\'?"Alarm":"in Ordnung"';
   const style=Object.assign({},b,{background:cond(warn,OFFC,b.background),color:cond(warn,OFFT,b.color)});
-  return [{component:'oh-label-card',config:{title:lab(it),footer:txt,style},slots:{}}];
+  return [{component:'oh-label-card',config:{title:lab(it),icon:ic(t==='Contact'?'square_split_2x1':'exclamationmark_triangle'),footer:txt,style},slots:{}}];
  }
- return [{component:'oh-label-card',config:{title:lab(it),item:n,style:b},slots:{}}];
+ return [{component:'oh-label-card',config:{title:lab(it),icon:ic(kindOf(it)==='klima'?'thermometer':'info_circle'),item:n,style:b},slots:{}}];
 }
 function mediaKids(it,ts,color){
  const n=it.name,b=ts(undefined,color),t=it.type||'';
@@ -455,7 +527,7 @@ const SEC=[['licht','Licht'],['klima','Klima'],['sensor','Sensoren'],['medien','
 function buildRoomPages(){
  const {W,dbl,tileStyle,style}=layoutCtx();
  const home=mainUid();
- return ROOMS.filter(r=>r.use&&!r.page&&(roomItems(r).length||r.set)).map(r=>{
+ return ROOMS.filter(r=>r.use&&!r.page&&(roomItems(r).length||r.set||mediaOf(rkey(r)).length)).map(r=>{
   const its=roomItems(r).map(n=>ITEMS.find(i=>i.name===n)).filter(Boolean);
   const head={component:'oh-block',config:{style:Object.assign({},style,r.img?{background:'linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.6)),url('+r.img+') center/cover',color:'#fff',minHeight:'160px'}:{})},slots:{default:[row([col({b:50,m:25,l:25},[{component:'oh-button',config:{text:'‹ Zurück',fill:true,action:'navigate',actionPage:'page:'+home},slots:{}}])])]}};
   head.config.title=r.label;
@@ -463,9 +535,10 @@ function buildRoomPages(){
   SEC.forEach(([k,t])=>{
    const cols=its.filter(i=>kindOf(i)===k).map(i=>col(W,kidsOf(i,tileStyle,r.color)));
    if(k==='klima'){
-    if(r.temp)cols.unshift(col(W,[{component:'oh-label-card',config:{title:'Temperatur',item:r.temp,style:tileStyle(undefined,r.color)},slots:{}}]));
+    if(r.temp)cols.unshift(col(W,[{component:'oh-label-card',config:{title:'Temperatur',icon:ic('thermometer'),item:r.temp,style:tileStyle(undefined,r.color)},slots:{}}]));
     if(r.set)cols.push(thermoCol(r,W,dbl,tileStyle));
    }
+   if(k==='medien')mediaOf(rkey(r)).forEach(m=>cols.push(mediaTile(m,W,dbl,tileStyle)));
    if(cols.length)blocks.push({component:'oh-block',config:{title:t,style},slots:{default:[row(cols)]}});
   });
   return{uid:roomUid(r),component:'oh-layout-page',config:{label:r.label,sidebar:false},tags:['dashboardgenerator'],props:{parameters:[],parameterGroups:[]},slots:{default:blocks}};
@@ -474,15 +547,17 @@ function buildRoomPages(){
 function buildPage(){
  const {lay,a,W,dbl,SW,tileStyle,style}=layoutCtx();
  const rooms=ROOMS.filter(r=>r.use);
- const tiles=rooms.map((r,i)=>col(a==='bento'&&i===0?dbl(W):W,[{component:'oh-label-card',config:Object.assign({title:r.label,
-   style:Object.assign(tileStyle(a==='photo'||a==='photobig'?'150px':a==='list'?'72px':undefined,r.color),(a==='photo'||a==='photobig')&&r.img?{background:'linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.6)),url('+r.img+') center/cover',color:'#fff'}:{})},r.temp?{item:r.temp}:{},(r.page||roomItems(r).length||r.set)?{action:'navigate',actionPage:'page:'+(r.page||roomUid(r))}:{}),slots:{}}]));
+ const sct=$('sec').checked?secTile(tileStyle):null;
+ const tiles=rooms.map((r,i)=>col(a==='bento'&&i===0?dbl(W):W,[{component:'oh-label-card',config:Object.assign({title:r.label,icon:ic('house'),
+   style:Object.assign(tileStyle(a==='photo'||a==='photobig'?'150px':a==='list'?'72px':undefined,r.color),(a==='photo'||a==='photobig')&&r.img?{background:'linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.6)),url('+r.img+') center/cover',color:'#fff'}:{})},r.temp?{item:r.temp}:{},(r.page||roomItems(r).length||r.set||mediaOf(rkey(r)).length)?{action:'navigate',actionPage:'page:'+(r.page||roomUid(r))}:{}),slots:{}}]));
  const blocks=[];
  const al=nameOf($('al').value),we=nameOf($('we').value),useHdr=$('hdr').checked;
  const nmv=noq($('nm').value.trim());
  if(useHdr){
-  const hc=[col(W,[{component:'oh-label-card',config:{title:'Heute',footer:'=dayjs().format("DD.MM.YYYY")',style:tileStyle()},slots:{}}])];
-  if(al){hc.push(col(W,[{component:'oh-label-card',config:{title:'Sicherheit',item:al,style:tileStyle(undefined,alColor)},slots:{}}]))}
-  if(we)hc.push(col(W,[{component:'oh-label-card',config:{title:'Draussen',item:we,style:tileStyle(undefined,weColor)},slots:{}}]));
+  const hc=[col(W,[{component:'oh-label-card',config:{title:'Heute',icon:ic('calendar'),footer:'=dayjs().format("DD.MM.YYYY")',style:tileStyle()},slots:{}}])];
+  if(al){hc.push(col(W,[{component:'oh-label-card',config:{title:'Sicherheit',icon:ic('lock_shield'),item:al,style:tileStyle(undefined,alColor)},slots:{}}]))}
+  if(sct)hc.push(col(W,[sct]));
+  if(we)hc.push(col(W,[{component:'oh-label-card',config:{title:'Draussen',icon:ic('cloud_sun'),item:we,style:tileStyle(undefined,weColor)},slots:{}}]));
   [['hb1l','hb1p'],['hb2l','hb2p']].forEach(([a1,b1])=>{const l=$(a1).value.trim(),pg=pageUid($(b1).value);if(l&&pg)hc.push(col(W,[{component:'oh-button',config:{text:l,fill:true,action:'navigate',actionPage:'page:'+pg},slots:{}}]))});
   blocks.push({component:'oh-block',config:{title:"='Guten '+(dayjs().hour()<11?'Morgen':dayjs().hour()<18?'Tag':'Abend')"+(nmv?"+' "+nmv+"'":''),style},slots:{default:[row(hc)]}});
  }else if(lay.greeting)blocks.push({component:'oh-block',config:{title:'Hallo'+(nmv?' '+nmv:''),style},slots:{default:[]}});
@@ -492,12 +567,14 @@ function buildPage(){
  if(al&&!useHdr)extra.push(col(W,[{component:'oh-label-card',config:{title:'Sicherheit',item:al,style:tileStyle(undefined,alColor)},slots:{}}]));
  if(we&&!useHdr)extra.push(col(W,[{component:'oh-label-card',config:{title:'Draussen',item:we,style:tileStyle(undefined,weColor)},slots:{}}]));
  customs.filter(c=>c.l&&nameOf(c.i)).forEach(c=>extra.push(col(W,[{component:'oh-label-card',config:{title:c.l,item:nameOf(c.i),style:tileStyle(undefined,c.color)},slots:{}}])));
+ if(sct&&!useHdr)extra.push(col(W,[sct]));
+ mediaOf('').forEach(m=>extra.push(mediaTile(m,W,dbl,tileStyle)));
  usedWidgets().filter(x=>!x.full).forEach(x=>extra.push(col(W,[wgNode(x)])));
  blocks.push({component:'oh-block',config:{style},slots:{default:[row(a==='alert'?extra.concat(tiles):tiles.concat(extra))]}});
  usedWidgets().filter(x=>x.full).forEach(x=>blocks.push({component:'oh-block',config:{style},slots:{default:[row([col(100,[wgNode(x)])])]}}));
  const label=$('pt').value.trim()||lay.name;
  const uid=mainUid();
- return{uid,component:'oh-layout-page',config:{label},tags:['dashboardgenerator'],props:{parameters:[],parameterGroups:[]},slots:{default:blocks}};
+ return{uid,component:'oh-layout-page',config:Object.assign({label,sidebar:$('sbar').checked,dashboardgenerator:JSON.stringify(saveState())},$('nonav').checked?{hideNavbar:true,hideSidebarIcon:true}:{}),tags:['dashboardgenerator'],props:{parameters:[],parameterGroups:[]},slots:{default:blocks}};
 }
 /* ---------- Vorschau (Schritt 4) ---------- */
 const kebab=k=>k.replace(/[A-Z]/g,c=>'-'+c.toLowerCase());
@@ -508,7 +585,7 @@ let pvk='quer';
 const pvWidth=()=>st.dev==='alle'?PVS.find(x=>x[0]===pvk)[2]:DEVW[st.dev];
 const pvVal=v=>{if(typeof v!=='string'||v[0]!=='=')return v;
  let m=/\?"([^"]*)":"([^"]*)"$/.exec(v);if(m)return m[2];
- if(/Guten/.test(v))return 'Guten Tag';if(/dayjs/.test(v))return 'heutiges Datum';return '(live aus openHAB)'};
+ if(/Guten/.test(v))return 'Guten Tag';if(/Alles geschlossen/.test(v))return 'Alles geschlossen';if(/dayjs/.test(v))return 'heutiges Datum';return '(live aus openHAB)'};
 const pvStyle=o=>{const r={};Object.keys(o||{}).forEach(k=>r[k]=pvVal(o[k]));return r};
 function pvNode(n){
  const c=n.config||{},kids=((n.slots||{}).default||[]).map(pvNode).join('');
@@ -518,7 +595,8 @@ function pvNode(n){
   case 'oh-grid-col':{const W=pvWidth(),pc=W>=1024?c.large:W>=720?c.medium:c.width;return '<div style="flex:0 0 calc('+(+pc)+'% - 10px);min-width:0">'+kids+'</div>'}
   case 'oh-label-card':return '<div class="tile" style="'+esc(css(pvStyle(c.style)))+'"><b>'+esc(c.title||'')+'</b>'+(c.item?'<small>Item: '+esc(c.item)+'</small>':c.footer?'':'<small>kein Item verknüpft</small>')+(c.footer?'<small>'+esc(pvVal(c.footer))+'</small>':'')+(c.action==='command'&&c.actionItem?'<small>Antippen schaltet '+esc(c.actionItem)+'</small>':'')+(c.actionPage?'<small>öffnet Seite '+esc(c.actionPage.replace(/^page:/,''))+'</small>':'')+'</div>';
   case 'oh-toggle-card':return '<div class="tile" style="'+esc(css(c.style))+'"><b>'+esc(c.title||'')+'</b><small>Schalter, Item: '+esc(c.item||'')+'</small></div>';
-  case 'oh-button':return '<div class="btn" style="'+esc(css(pvStyle(c.style)))+'">'+esc(c.text||'')+'<small>'+(c.action==='navigate'?'öffnet '+esc(String(c.actionPage||'').replace(/^page:/,'')):'sendet '+esc(pvVal(c.actionCommand)||'')+' an '+esc(c.actionItem||''))+'</small></div>';
+  case 'oh-button':return '<div class="btn" style="'+esc(css(pvStyle(c.style)))+'">'+esc(c.text||'')+'<small>'+(c.action==='navigate'?'öffnet '+esc(String(c.actionPage||'').replace(/^page:/,'')):c.action==='popup'?'öffnet Popup '+esc(String(c.actionModal||'').replace(/^widget:/,'')):'sendet '+esc(pvVal(c.actionCommand)||'')+' an '+esc(c.actionItem||''))+'</small></div>';
+  case 'oh-player-card':return '<div class="tile" style="'+esc(css(pvStyle(c.style)))+'"><b>Wiedergabe</b><small>⏮ ⏯ ⏭  Item '+esc(c.item||'')+'</small></div>';
   case 'oh-slider':return '<div class="sld"><i></i></div>';
   case 'oh-stepper-card':return '<div class="tile" style="'+esc(css(pvStyle(c.style)))+'"><b>'+esc(c.title||'')+'</b><small>– 21 ° +  (Item '+esc(c.item||'')+')</small></div>';
  }
@@ -542,6 +620,8 @@ function drawPreview(){
  li.push('Seite: <b>'+esc(page.config.label)+'</b> (Kennung <code>'+esc(page.uid)+'</code>), Layout «'+esc(lay.name)+'», '+DEV[st.dev][0]+', '+(MODES.find(m=>m[0]===st.mode)||[])[1]);
  if((lay.archetype==='photo'||lay.archetype==='photobig'))li.push(rooms.filter(r=>r.img).length+' von '+rooms.length+' Räumen mit eigenem Foto (Ordner conf/html/dashboardgenerator)');
  if(rp.length)li.push(rp.length+' Raumseiten werden zusätzlich erstellt: '+rp.map(q=>esc(q.config.label)+' ('+(q.slots.default.length-1)+' Abschnitte)').join(', ')+'. Die Vorschau zeigt den Ruhezustand: Licht aus, Fenster zu. Im echten Dashboard leuchtet eine eingeschaltete Lampe gelb, ein offenes Fenster orange.');
+ if(media.filter(m=>m.n||m.p).length)li.push(media.filter(m=>m.n||m.p).length+' Mediengeräte: '+media.filter(m=>m.n||m.p).map(m=>esc(m.n||nameOf(m.p))+' ('+(m.room?esc((ROOMS.find(r=>rkey(r)===m.room)||{label:m.room}).label):'Startseite')+')').join(', '));
+ if($('nonav').checked)li.push('Die Kopfzeile von openHAB ist auf der Startseite ausgeblendet.');
  if(usedWidgets().length)li.push(usedWidgets().length+' eigene Widgets: '+usedWidgets().map(x=>esc(x.w)).join(', '));
  li.push(rooms.length+' Räume: '+rooms.map(r=>esc(r.label)+(r.temp?'':' <span class="wn">(ohne Temperatur-Item)</span>')+(r.page?' → Seite '+esc(r.page):'')).join(', '));
  const sc=scenes.filter(x=>x.l&&nameOf(x.i));
