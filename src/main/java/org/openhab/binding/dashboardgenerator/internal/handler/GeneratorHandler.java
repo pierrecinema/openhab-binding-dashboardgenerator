@@ -24,6 +24,8 @@ import org.openhab.core.thing.ThingStatus;
 import org.openhab.core.thing.binding.BaseThingHandler;
 import org.openhab.core.types.Command;
 import org.openhab.core.types.RefreshType;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * The {@link GeneratorHandler} shows the address of the generator page. The page itself runs in the browser and is
@@ -34,6 +36,9 @@ import org.openhab.core.types.RefreshType;
 @NonNullByDefault
 public class GeneratorHandler extends BaseThingHandler {
 
+    private static final String PROPERTY_PAGE_URL = "pageUrl";
+
+    private final Logger logger = LoggerFactory.getLogger(GeneratorHandler.class);
     private final Supplier<String> pageUrl;
 
     public GeneratorHandler(Thing thing, Supplier<String> pageUrl) {
@@ -43,8 +48,11 @@ public class GeneratorHandler extends BaseThingHandler {
 
     @Override
     public void initialize() {
+        String url = pageUrl.get();
+        updateProperty(PROPERTY_PAGE_URL, url);
         updateStatus(ThingStatus.ONLINE);
         publishUrl();
+        logger.info("Dashboard Generator page: {}", url);
     }
 
     @Override

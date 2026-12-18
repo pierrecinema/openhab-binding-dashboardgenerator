@@ -11,6 +11,14 @@
 		<channels>
 			<channel id="pageUrl" typeId="pageUrl"/>
 		</channels>
+
+		<config-description>
+			<parameter name="openPage" type="text" readOnly="true">
+				<label>Generator Page</label>
+				<description><![CDATA[<a href="/dashboardgenerator/" target="_blank">Open the generator page</a> (log in as administrator first).]]></description>
+				<default>/dashboardgenerator/</default>
+			</parameter>
+		</config-description>
 	</thing-type>
 
 	<channel-type id="pageUrl">
