@@ -1,4 +1,4 @@
-# Dashboard Generator Binding (openHAB 5)
+# Dashboard Generator Binding [5.0.0.0;6.0.0.0)
 
 Build modular Main UI dashboards by clicking together layouts from small preview images.
 Everything is inside the binding JAR: nothing else to download or install, and no API token is needed.
