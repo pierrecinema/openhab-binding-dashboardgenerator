@@ -120,7 +120,8 @@ public class WebRequests {
             byte[] bytes = in.readAllBytes();
             exchange.contentType(contentType(path));
             exchange.header("Cache-Control",
-                    path.endsWith(".html") || path.endsWith(".json") ? "no-store" : "public, max-age=3600");
+                    path.endsWith(".html") || path.endsWith(".json") || path.endsWith(".js") ? "no-store"
+                            : "public, max-age=3600");
             exchange.contentLength(bytes.length);
             exchange.body().write(bytes);
         }
