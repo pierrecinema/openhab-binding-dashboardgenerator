@@ -262,7 +262,7 @@ function roomBlock(x, r, i, withTabs) {
     Object.assign({ '--h': r.h, padding: 'var(--p)', display: 'flex', flexDirection: 'column', gap: '22px', justifyContent: 'space-between', minHeight: '230px' }, r.img ? { background: 'linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.45)),url(' + r.img + ') center/cover' } : {}));
   const cards = [];
   if ((r.lights || []).length) cards.push(D('card', [cap('Licht')].concat(r.lights.map(l => box('stack', l.act, [D('row', [T(l.n, 'b in-l'), T(l.v, 'in-l')]), bar(l.w)], { gap: '8px' })))));
-  if (r.t || r.set) cards.push(D('card', [cap('Klima'), T(r.t || '–', 'big'), r.soll ? T(r.soll, '', { color: '#85806f' }) : null,
+  if (r.t || r.set) cards.push(D('card', [cap('Klima'), T(r.t || '–', 'big'), r.ist ? T(r.ist, '', { color: '#85806f' }) : null, r.soll ? T(r.soll, '', { color: '#85806f' }) : null,
     r.set ? D('fl mt', [A('sbtn ctr', r.minus, [T('−', 'in-l')], { border: '1.5px solid #d8d2c2' }), A('sbtn ctr', r.plus, [T('+', 'in-l')], { border: '1.5px solid #d8d2c2' })]) : null,
     (r.presets || []).length ? D('pills', r.presets.map(p => A('pill', p.act, [T(p.l, 'in-l')], { background: 'transparent', border: '1.5px solid #d8d2c2' }))) : null]));
   (r.media || []).forEach(m => cards.push(box('card', m.act, [cap('Medien'), T(m.n, 'b', { fontSize: '22px' }), T(m.s, '', { color: '#cfc9b8' }), m.vol ? D('row mt', [T('Lautstärke', 'in-l'), T(m.volTxt, 'b in-l')]) : null, m.vol ? bar(m.vol, '#3c382f') : null], { background: '#1d1b17', color: '#fff' })));

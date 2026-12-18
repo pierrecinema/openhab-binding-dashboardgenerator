@@ -350,7 +350,7 @@ function drawPanel(){
 function refreshChips(i){const r=ROOMS[i];$('mc-'+i).innerHTML=msChips(r,i);$('mb-'+i).textContent=msLabel(r)}
 function drawRooms(){
  if(!ROOMS.length){$('rooms').innerHTML='<small class="h">Keine Räume im semantischen Modell gefunden. Füge unten eigene Räume hinzu.</small>';return}
- $('rooms').innerHTML=ROOMS.map((r,i)=>'<div class="room"><input type="checkbox" data-u="'+i+'" '+(r.use?'checked':'')+' aria-label="'+esc(r.label)+' verwenden"><span class="rname"><input type="text" data-n="'+i+'" value="'+esc(r.label)+'" aria-label="Name des Raums '+esc(r.label)+'" autocomplete="off">'+(r.custom?'<button type="button" data-rm="'+i+'" aria-label="'+esc(r.label)+' entfernen">Entfernen</button>':'')+'</span><input type="text" data-t="'+i+'" list="dl-num" value="'+esc(r.tl)+'" placeholder="Temperatur-Item suchen" aria-label="Temperatur-Item für '+esc(r.label)+'" autocomplete="off">'+(isPhoto()?imgRow(r,i):'')+msRow(r,i)+'<div class="thermo">Thermostat <input type="text" data-sl="'+i+'" list="dl-num" value="'+esc(r.sl||'')+'" placeholder="Soll-Temperatur-Item (optional)" aria-label="Soll-Item für '+esc(r.label)+'" autocomplete="off"></div><div class="imgrow colrow">'+swRow('room',i,r.color)+'</div></div>').join('');
+ $('rooms').innerHTML=ROOMS.map((r,i)=>'<div class="room"><input type="checkbox" data-u="'+i+'" '+(r.use?'checked':'')+' aria-label="'+esc(r.label)+' verwenden"><span class="rname"><input type="text" data-n="'+i+'" value="'+esc(r.label)+'" aria-label="Name des Raums '+esc(r.label)+'" autocomplete="off">'+(r.custom?'<button type="button" data-rm="'+i+'" aria-label="'+esc(r.label)+' entfernen">Entfernen</button>':'')+'</span><input type="text" data-t="'+i+'" list="dl-num" value="'+esc(r.tl)+'" placeholder="Ist-Temperatur (Thermostat oder Sensor)" aria-label="Temperatur-Item für '+esc(r.label)+'" autocomplete="off">'+(isPhoto()?imgRow(r,i):'')+msRow(r,i)+'<div class="thermo">Thermostat <input type="text" data-sl="'+i+'" list="dl-num" value="'+esc(r.sl||'')+'" placeholder="Soll-Temperatur-Item (optional)" aria-label="Soll-Item für '+esc(r.label)+'" autocomplete="off"></div><div class="thermo">Referenz <input type="text" data-rl="'+i+'" list="dl-num" value="'+esc(r.rl||'')+'" placeholder="Anderer Temperatur-Sensor als Referenz (optional)" aria-label="Referenz-Sensor für '+esc(r.label)+'" autocomplete="off"></div><div class="thermo">Gruppe <input type="text" data-gp="'+i+'" value="'+esc(r.grp||'')+'" placeholder="Licht-Gruppe, z. B. Alle_Lichter (optional)" aria-label="Licht-Gruppe für '+esc(r.label)+'" autocomplete="off"></div><div class="imgrow colrow">'+swRow('room',i,r.color)+'</div></div>').join('');
  if(openRoom>=0)drawPanel();
 }
 $('ar-add').onclick=()=>{
@@ -401,7 +401,7 @@ document.addEventListener('click',e=>{if(openRoom>=0&&!e.target.closest('.msrow'
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openRoom>=0){openRoom=-1;drawRooms()}});
 $('rooms').addEventListener('click',e=>{const r=e.target.dataset.rmimg;if(r!==undefined){ROOMS[+r].img='';ROOMS[+r].upmsg='';drawRooms();schedulePreview()}});
 $('rooms').addEventListener('click',e=>{const r=e.target.dataset.rm;if(r!==undefined){ROOMS.splice(+r,1);drawRooms()}});
-$('rooms').addEventListener('change',e=>{const u=e.target.dataset.u,t=e.target.dataset.t,nn=e.target.dataset.n;if(nn!==undefined){const v=e.target.value.trim();if(v)ROOMS[nn].label=v;else e.target.value=ROOMS[nn].label}if(u!==undefined)ROOMS[u].use=e.target.checked;if(t!==undefined){ROOMS[t].tl=e.target.value;ROOMS[t].temp=nameOf(e.target.value)}const sl=e.target.dataset.sl;if(sl!==undefined){ROOMS[sl].sl=e.target.value;ROOMS[sl].set=nameOf(e.target.value)}});
+$('rooms').addEventListener('change',e=>{const u=e.target.dataset.u,t=e.target.dataset.t,nn=e.target.dataset.n;if(nn!==undefined){const v=e.target.value.trim();if(v)ROOMS[nn].label=v;else e.target.value=ROOMS[nn].label}if(u!==undefined)ROOMS[u].use=e.target.checked;if(t!==undefined){ROOMS[t].tl=e.target.value;ROOMS[t].temp=nameOf(e.target.value)}const rl=e.target.dataset.rl;if(rl!==undefined){ROOMS[rl].rl=e.target.value;ROOMS[rl].ref=nameOf(e.target.value)}const gp=e.target.dataset.gp;if(gp!==undefined){const g=e.target.value.trim().replace(/[^A-Za-z0-9_]/g,'_');ROOMS[gp].grp=g;e.target.value=g}const sl=e.target.dataset.sl;if(sl!==undefined){ROOMS[sl].sl=e.target.value;ROOMS[sl].set=nameOf(e.target.value)}});
 let scenes=[{l:'',i:'',c:'ON'},{l:'',i:'',c:'ON'},{l:'',i:'',c:'ON'}];
 function drawScenes(){
  $('scenes').innerHTML=scenes.map((s,i)=>'<div class="room" style="grid-template-columns:1fr 1fr 90px"><input type="text" data-sl="'+i+'" value="'+esc(s.l)+'" placeholder="Name, z. B. Kino"><input type="text" data-si="'+i+'" list="dl-sw" value="'+esc(s.i)+'" placeholder="Item suchen" autocomplete="off"><input type="text" data-sc="'+i+'" value="'+esc(s.c)+'" aria-label="Befehl"><div style="grid-column:1/-1">'+swRow('scene',i,s.color)+'</div></div>').join('');
@@ -569,10 +569,10 @@ function model(){
   const hum=pool.find(i=>/^Number/.test(i.type||'')&&/feucht|humid/i.test(lab(i)+' '+i.name));
   const rc=cs.filter(i=>locOf(i)===r.name||its.includes(i)),ro=openExp(rc.map(i=>i.name))+'>0';
   const v=id=>+($(id).value)||0,set=r.set;
-  const o={n:r.label,t:r.temp?tempE(r.temp):'',hum:hum?dispE(hum.name):'',h:HUES[k%HUES.length],img:r.img||'',
+  const shown=r.ref||r.temp,o={n:r.label,t:shown?tempE(shown):'',ist:r.ref&&r.temp?DG.J('Thermostat ',tempE(r.temp)):'',hum:hum?dispE(hum.name):'',h:HUES[k%HUES.length],img:r.img||'',
    s:ls.length?mapT(c,'n>0?n+(n===1?" Licht an":" Lichter an"):"Licht aus"'):rc.length?'='+ro+'?"Fenster offen":"Fenster zu"':'',
    on:ls.length?'='+c+'>0':false,cnt:ls.length?'='+c:'=0',pct:ls.length?'=Math.round(100*'+c+'/'+ls.length+')':'=0',act:nav(r),lights:ls.map(n=>lightE(itemOf(n))),color:colorOf(r.color)||tc||null,
-   sensors:its.filter(i=>(kindOf(i)==='sensor'||kindOf(i)==='klima')&&i.name!==r.temp&&(!hum||i.name!==hum.name)).slice(0,8).map(i=>i.type==='Contact'?{n:lab(i),v:'='+qi(i.name)+'.state==="OPEN"?"offen":"zu"',warn:'='+qi(i.name)+'.state==="OPEN"'}:{n:lab(i),v:dispE(i.name)}),
+   sensors:its.filter(i=>(kindOf(i)==='sensor'||kindOf(i)==='klima')&&i.name!==r.temp&&i.name!==r.ref&&(!hum||i.name!==hum.name)).slice(0,8).map(i=>i.type==='Contact'?{n:lab(i),v:'='+qi(i.name)+'.state==="OPEN"?"offen":"zu"',warn:'='+qi(i.name)+'.state==="OPEN"'}:{n:lab(i),v:dispE(i.name)}),
    media:mediaOf(rkey(r)).map(mediaE),back:{action:'navigate',actionPage:'page:'+home},uid:roomUid(r),own:!rpg(r)&&hasPage(r)};
   if(set){o.set=set;o.soll=DG.J('Soll ',dispE(set));o.minus={action:'command',actionItem:set,actionCommand:"=''+("+numE(set)+'-0.5)'};o.plus={action:'command',actionItem:set,actionCommand:"=''+("+numE(set)+'+0.5)'};
    o.presets=[['Kalt','tk'],['Normal','tn'],['Warm','tw']].filter(x=>v(x[1])).map(x=>({l:x[0]+' '+v(x[1])+'°',act:{action:'command',actionItem:set,actionCommand:String(v(x[1]))}}))}
@@ -669,7 +669,7 @@ function drawPreview(){
  if(rp.length)li.push(rp.length+' Raumseiten werden zusätzlich erstellt: '+rp.map(q=>esc(q.config.label)).join(', ')+'. Oben auf ein Bild tippen zeigt die Seite.');
  if(SELLAY[lay.id])li.push('In diesem Layout wählst du den Raum direkt auf der Seite, «Alle Geräte ›» öffnet die Raumseite.');
  if(lay.archetype==='photo'||lay.archetype==='photobig')li.push(rooms.filter(r=>r.img).length+' von '+rooms.length+' Räumen mit eigenem Foto (Ordner conf/html/dashboardgenerator)');
- li.push(rooms.length+' Räume: '+rooms.map(r=>esc(r.label)+(r.temp?'':' <span class="wn">(ohne Temperatur-Item)</span>')+(rpg(r)?' → Seite '+esc(rpg(r)):'')).join(', '));
+ li.push(rooms.length+' Räume: '+rooms.map(r=>esc(r.label)+(r.temp||r.ref?'':' <span class="wn">(ohne Temperatur-Item)</span>')+(rpg(r)?' → Seite '+esc(rpg(r)):'')).join(', '));
  const sc=scenes.filter(x=>x.l&&nameOf(x.i));
  li.push(sc.length?sc.length+' Szenen: '+sc.map(x=>esc(x.l)+' ('+esc(nameOf(x.i))+' '+esc(x.c||'ON')+')').join(', '):'Keine Szenen: die Szenen-Knöpfe des Layouts entfallen.');
  if(media.filter(m=>m.n||m.p).length)li.push(media.filter(m=>m.n||m.p).length+' Mediengeräte');
@@ -713,8 +713,18 @@ $('make').onclick=async()=>{
    const r=have[q.uid]?await api('PUT','/rest/ui/components/ui:page/'+q.uid,q):await api('POST','/rest/ui/components/ui:page',q);
    if(!r.ok){msg(why(r)+(typeof r.data==='string'?' '+esc(r.data.slice(0,200)):''),'er');return}
   }
+  const gm={};ROOMS.filter(r=>r.use&&r.grp).forEach(r=>{const g=gm[r.grp]=gm[r.grp]||{rooms:[],items:[]};g.rooms.push(r.label);lightsOf(r).forEach(n=>{if(!g.items.includes(n))g.items.push(n)})});
+  const gl=[],gw=[];
+  for(const g in gm){
+   if(!gm[g].items.length){gw.push(g+' (keine Lichter)');continue}
+   const ge=await api('GET','/rest/items/'+encodeURIComponent(g));
+   if(ge.status===401||ge.status===403){msg(why(ge),'er');return}
+   if(ge.ok&&ge.data&&ge.data.type!=='Group'){gw.push(g+' (gibt es schon, aber keine Gruppe)');continue}
+   if(!ge.ok){const c=await api('PUT','/rest/items/'+encodeURIComponent(g),{type:'Group',name:g,label:gm[g].rooms.length>1?g.replace(/_/g,' '):'Lichter '+gm[g].rooms[0],category:'light',groupType:'Switch',function:{name:'OR',params:['ON','OFF']}});if(!c.ok){gw.push(g+' (nicht angelegt)');continue}}
+   let k=0;for(const n of gm[g].items){const m=await api('PUT','/rest/items/'+encodeURIComponent(g)+'/members/'+encodeURIComponent(n));if(m.ok)k++}
+   gl.push(g+' ('+k+' Lichter)')}
   overwrite=null;$('make').textContent='Seite in openHAB erstellen';
-  msg('Fertig: <a href="/page/'+esc(page.uid)+'" target="_blank" rel="noopener">'+esc(page.config.label)+'</a> wurde angelegt'+(pages.length>1?' ('+(pages.length-1)+' Raumseiten dazu).':'.'),'ok');
+  msg('Fertig: <a href="/page/'+esc(page.uid)+'" target="_blank" rel="noopener">'+esc(page.config.label)+'</a> wurde angelegt'+(pages.length>1?' ('+(pages.length-1)+' Raumseiten dazu).':'.')+(gl.length?' Gruppen: '+esc(gl.join(', '))+'.':'')+(gw.length?' Nicht erstellt: '+esc(gw.join(', '))+'.':''),'ok');
  }catch(e){msg('Keine Verbindung zu openHAB ('+esc(e.message)+')','er')}
 };
 
