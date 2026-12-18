@@ -96,6 +96,8 @@ a{color:#0a58ca}
   <label>Kachelfarbe für alle Kacheln</label><div id="sw-tile"></div>
   <small class="h">Einzelne Kacheln kannst du in Schritt 3 anders färben. Die Layout-Vorlage gibt die Grundfarben vor.</small>
   <label>Hintergrundfarbe der Seite</label><div id="sw-page"></div>
+  <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="newrp" checked style="width:22px;height:22px"> Raumseiten im Design dieses Layouts erzeugen</label>
+  <small class="h">Vorhandene Raumseiten mit gleichem Namen (zum Beispiel von früher) werden dann nicht verlinkt. Ausschalten, um sie weiter zu verwenden. Eine Seite, die du bei einem Raum selbst einträgst, gilt immer.</small>
   <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="auto" checked style="width:22px;height:22px"> Raumseiten automatisch aus dem Modell erstellen</label>
   <small class="h">Jeder Raum bekommt eine Seite mit Abschnitten (Licht, Klima, Sensoren, Medien) aus seinen Items. Wenn du bei einem Raum selbst Items wählst oder eine eigene Seite einträgst, gilt das stattdessen.</small>
   <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="hdr" checked style="width:22px;height:22px"> Kopfleiste mit Gruss, Datum, Alarm und Aussentemperatur</label>
@@ -268,7 +270,8 @@ function modelItems(r){
  if(!r.name)return [];
  return ITEMS.filter(i=>i.type!=='Group'&&locOf(i)===r.name&&i.name!==r.temp&&i.name!==r.set&&!isSetItem(i)&&!isTech(i)).slice(0,24).map(i=>i.name);
 }
-const roomItems=r=>(r.items||[]).length?r.items:($('auto').checked&&!r.page?modelItems(r):[]);
+const rpg=r=>r.page&&!(r.auto&&$('newrp').checked)?r.page:'';
+const roomItems=r=>(r.items||[]).length?r.items:($('auto').checked&&!rpg(r)?modelItems(r):[]);
 const lab=i=>(i.label||i.name);
 function opt(i){return '<option value="'+esc(lab(i)+' ('+i.name+')')+'">'}
 const nameOf=v=>{const m=/\(([^()]+)\)\s*$/.exec(v||'');return m?m[1]:(ITEMS.find(i=>i.name===(v||'').trim())||{}).name||''};
@@ -288,7 +291,7 @@ async function load(){
   const so=ITEMS.find(i=>locOf(i)===l.name&&isSetItem(i));
   const lc=sem(l).config||{},fl=ITEMS.find(i=>i.name===(lc.isPartOf||lc.hasLocation));
   const pgm=PAGES.find(p=>p.config&&p.config.label===lab(l)&&!(p.tags||[]).includes('dashboardgenerator')&&!/^gen_/.test(p.uid));
-  return{name:l.name,label:lab(l),temp:t?t.name:'',page:pgm?pgm.uid:'',items:[],use:true,tl:t?lab(t)+' ('+t.name+')':'',set:so?so.name:'',sl:so?lab(so)+' ('+so.name+')':'',floor:fl?lab(fl):''};
+  return{name:l.name,label:lab(l),temp:t?t.name:'',page:pgm?pgm.uid:'',auto:!!pgm,items:[],use:true,tl:t?lab(t)+' ('+t.name+')':'',set:so?so.name:'',sl:so?lab(so)+' ('+so.name+')':'',floor:fl?lab(fl):''};
  });
  drawRooms();drawMedia();
  const gp=PAGES.filter(p=>p.config&&typeof p.config.dashboardgenerator==='string');
@@ -405,14 +408,14 @@ function drawScenes(){
 }
 $('sc-add').onclick=()=>{scenes.push({l:'',i:'',c:'ON'});drawScenes()};
 let customs=[],media=[];
-const FIELDS=['nm','pt','al','we','tk','tn','tw','hb1l','hb1p','hb2l','hb2p','cols'],CHECKS=['auto','hdr','icons','sbar','nonav','sec'];
+const FIELDS=['nm','pt','al','we','tk','tn','tw','hb1l','hb1p','hb2l','hb2p','cols'],CHECKS=['newrp','auto','hdr','icons','sbar','nonav','sec'];
 function saveState(){
  const f={},c={};FIELDS.forEach(k=>f[k]=$(k).value);CHECKS.forEach(k=>c[k]=$(k).checked);
  return{v:1,st,f,c,alColor,weColor,rooms:ROOMS,scenes,customs,media,widgets:widgetsUsed.map(x=>({w:x.w,full:x.full,vals:x.vals,extra:x.extra,params:x.params}))};
 }
 function loadState(o){
  if(!o||o.v!==1)return false;
- Object.assign(st,o.st||{});FIELDS.forEach(k=>{if(o.f&&o.f[k]!==undefined)$(k).value=o.f[k]});CHECKS.forEach(k=>{if(o.c&&o.c[k]!==undefined)$(k).checked=o.c[k]});
+ Object.assign(st,o.st||{});(o.rooms||[]).forEach(r=>{if(r.page&&!r.custom&&r.auto===undefined)r.auto=true});FIELDS.forEach(k=>{if(o.f&&o.f[k]!==undefined)$(k).value=o.f[k]});CHECKS.forEach(k=>{if(o.c&&o.c[k]!==undefined)$(k).checked=o.c[k]});
  $('pt').dataset.edited='1';alColor=o.alColor||'';weColor=o.weColor||'';
  ROOMS=o.rooms||ROOMS;scenes=o.scenes||scenes;customs=o.customs||[];media=o.media||[];widgetsUsed=o.widgets||[];
  draw();drawRooms();drawScenes();drawCustoms();drawMedia();drawWidgets();drawSw();drawPreview();return true;
@@ -554,12 +557,12 @@ function mediaE(m){const p=nameOf(m.p),v=nameOf(m.v),pl=nameOf(m.pl),pop=(m.pop|
  return{n:m.n||(p?labOf(p):'Medien'),c:m.n||'Medien',s:pl?'=('+qi(pl)+'.state==="PLAY")?"Läuft":"Pausiert"':(v?DG.J('Lautstärke ','=Math.round('+numE(v)+')'):''),
   v:p?'='+qi(p)+'.state==="ON"?"An":"Aus"':'',vol:v?'=Math.round('+numE(v)+")+'%'":'',volTxt:v?"=''+Math.round("+numE(v)+')':'',
   act:pop?{action:'popup',actionModal:'widget:'+pop}:p?toggleAct(p):null,pl,p}}
-const hasPage=r=>!!(r.page||roomItems(r).length||r.set||mediaOf(rkey(r)).length||lightsOf(r).length);
+const hasPage=r=>!!(rpg(r)||roomItems(r).length||r.set||mediaOf(rkey(r)).length||lightsOf(r).length);
 function model(){
  const lay=curLay(),useHdr=$('hdr').checked,nmv=noq($('nm').value.trim()),home=mainUid();
  const al=nameOf($('al').value),we=nameOf($('we').value),cs=contacts(),tc=colorOf(st.tileC);
  const sel=!!SELLAY[lay.id];
- const nav=r=>r.page?{action:'navigate',actionPage:'page:'+r.page}:(hasPage(r)&&lay.id!=='raumseite')?{action:'navigate',actionPage:'page:'+roomUid(r)}:null;
+ const nav=r=>rpg(r)?{action:'navigate',actionPage:'page:'+rpg(r)}:(hasPage(r)&&lay.id!=='raumseite')?{action:'navigate',actionPage:'page:'+roomUid(r)}:null;
  const rooms=ROOMS.filter(r=>r.use).map((r,k)=>{
   const its=roomItems(r).map(itemOf).filter(Boolean),ls=lightsOf(r),c=ls.length?cntExp(ls):'';
   const pool=its.concat(r.name?ITEMS.filter(i=>locOf(i)===r.name):[]);
@@ -570,7 +573,7 @@ function model(){
    s:ls.length?mapT(c,'n>0?n+(n===1?" Licht an":" Lichter an"):"Licht aus"'):rc.length?'='+ro+'?"Fenster offen":"Fenster zu"':'',
    on:ls.length?'='+c+'>0':false,cnt:ls.length?'='+c:'=0',pct:ls.length?'=Math.round(100*'+c+'/'+ls.length+')':'=0',act:nav(r),lights:ls.map(n=>lightE(itemOf(n))),color:colorOf(r.color)||tc||null,
    sensors:its.filter(i=>(kindOf(i)==='sensor'||kindOf(i)==='klima')&&i.name!==r.temp&&(!hum||i.name!==hum.name)).slice(0,8).map(i=>i.type==='Contact'?{n:lab(i),v:'='+qi(i.name)+'.state==="OPEN"?"offen":"zu"',warn:'='+qi(i.name)+'.state==="OPEN"'}:{n:lab(i),v:dispE(i.name)}),
-   media:mediaOf(rkey(r)).map(mediaE),back:{action:'navigate',actionPage:'page:'+home},uid:roomUid(r),own:!r.page&&hasPage(r)};
+   media:mediaOf(rkey(r)).map(mediaE),back:{action:'navigate',actionPage:'page:'+home},uid:roomUid(r),own:!rpg(r)&&hasPage(r)};
   if(set){o.set=set;o.soll=DG.J('Soll ',dispE(set));o.minus={action:'command',actionItem:set,actionCommand:"=''+("+numE(set)+'-0.5)'};o.plus={action:'command',actionItem:set,actionCommand:"=''+("+numE(set)+'+0.5)'};
    o.presets=[['Kalt','tk'],['Normal','tn'],['Warm','tw']].filter(x=>v(x[1])).map(x=>({l:x[0]+' '+v(x[1])+'°',act:{action:'command',actionItem:set,actionCommand:String(v(x[1]))}}))}
   if(sel)o.open=o.act;
@@ -666,7 +669,7 @@ function drawPreview(){
  if(rp.length)li.push(rp.length+' Raumseiten werden zusätzlich erstellt: '+rp.map(q=>esc(q.config.label)).join(', ')+'. Oben auf ein Bild tippen zeigt die Seite.');
  if(SELLAY[lay.id])li.push('In diesem Layout wählst du den Raum direkt auf der Seite, «Alle Geräte ›» öffnet die Raumseite.');
  if(lay.archetype==='photo'||lay.archetype==='photobig')li.push(rooms.filter(r=>r.img).length+' von '+rooms.length+' Räumen mit eigenem Foto (Ordner conf/html/dashboardgenerator)');
- li.push(rooms.length+' Räume: '+rooms.map(r=>esc(r.label)+(r.temp?'':' <span class="wn">(ohne Temperatur-Item)</span>')+(r.page?' → Seite '+esc(r.page):'')).join(', '));
+ li.push(rooms.length+' Räume: '+rooms.map(r=>esc(r.label)+(r.temp?'':' <span class="wn">(ohne Temperatur-Item)</span>')+(rpg(r)?' → Seite '+esc(rpg(r)):'')).join(', '));
  const sc=scenes.filter(x=>x.l&&nameOf(x.i));
  li.push(sc.length?sc.length+' Szenen: '+sc.map(x=>esc(x.l)+' ('+esc(nameOf(x.i))+' '+esc(x.c||'ON')+')').join(', '):'Keine Szenen: die Szenen-Knöpfe des Layouts entfallen.');
  if(media.filter(m=>m.n||m.p).length)li.push(media.filter(m=>m.n||m.p).length+' Mediengeräte');
