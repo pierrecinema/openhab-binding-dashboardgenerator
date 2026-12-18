@@ -14,12 +14,29 @@ Status: version 0.1.0, first test version. See [docs/SPEZIFIKATION.md](docs/SPEZ
 
 ## Example dashboards
 
-Dashboards built with the same style (these screens are not inside the JAR):
+Dashboards built with the same style (these screens are not inside the JAR).
+The home page follows the layout **19 Foto-Kacheln**, the room pages follow the layout **4 Raumseite**.
 
-| Home | Living room | Kitchen |
-|---|---|---|
-| ![Home](docs/screenshots/zuhause.webp) | ![Living room](docs/screenshots/wohnzimmer.webp) | ![Kitchen](docs/screenshots/kueche.png) |
+### Home (layout 19, Foto-Kacheln)
 
-| Bedroom | Office | Bathroom |
-|---|---|---|
-| ![Bedroom](docs/screenshots/pidi.webp) | ![Office](docs/screenshots/buero.png) | ![Bathroom](docs/screenshots/wc-bad.png) |
+![Home](docs/screenshots/zuhause.webp)
+
+### Living room (layout 4, Raumseite)
+
+![Living room](docs/screenshots/wohnzimmer.webp)
+
+### Kitchen (layout 4, Raumseite)
+
+![Kitchen](docs/screenshots/kueche.png)
+
+### Bedroom (layout 4, Raumseite)
+
+![Bedroom](docs/screenshots/pidi.webp)
+
+### Office (layout 4, Raumseite)
+
+![Office](docs/screenshots/buero.png)
+
+### Bathroom (layout 4, Raumseite)
+
+![Bathroom](docs/screenshots/wc-bad.png)
