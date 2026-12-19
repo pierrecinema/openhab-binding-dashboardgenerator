@@ -16,6 +16,8 @@ The page uses the login of the administrator who opened it, the same way Main UI
 
 Status: version 1.0.0. See [docs/SPEZIFIKATION.md](docs/SPEZIFIKATION.md).
 
+- Support Community ; https://community.openhab.org/t/dashboard-generator-binding-5-0-0-0-6-0-0-0/171370/1
+
 ### 1. Choose a layout
 
 Pick one of the 42 layouts. Every layout shows a preview image. A dashboard you made before can be loaded from the list on top: all settings come back, rooms that are new in openHAB are added (not ticked), and you change or extend what you want. By default the same page is replaced; switch that off to save it as a new page, or press "Neu beginnen" to start fresh.
