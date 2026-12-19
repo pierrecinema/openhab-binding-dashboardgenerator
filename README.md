@@ -14,7 +14,7 @@ The page uses the login of the administrator who opened it, the same way Main UI
 2. Open the address shown in its channel **Generator Page**, for example `http://openhab:8080/dashboardgenerator/`, while logged in as administrator.
 3. Go through the five steps below. Nothing is created in openHAB until the last one.
 
-Status: version 1.0.0. See [docs/SPEZIFIKATION.md](docs/SPEZIFIKATION.md).
+Status: version 1.1.0. See [docs/SPEZIFIKATION.md](docs/SPEZIFIKATION.md).
 
 - Support Community ; https://community.openhab.org/t/dashboard-generator-binding-5-0-0-0-6-0-0-0/171370/1
 
@@ -76,7 +76,7 @@ Media devices get on/off, volume, play/pause and an optional remote control popu
 
 ## Photos for photo tiles
 
-Layouts with photo tiles let you upload a photo for each room. The binding saves the photos in the folder `conf/html/dashboardgenerator` of your openHAB installation (it creates the folder) and openHAB serves them at `/static/dashboardgenerator/`. Only administrators can upload. Photos are shrunk in the browser before they are sent.
+Layouts with photo tiles let you upload a photo for each room. The binding saves the photos in the folder `conf/html/dashboardgenerator` of your openHAB installation (it creates the folder) and openHAB serves them at `/static/dashboardgenerator/`. Only administrators can upload. Photos are shrunk in the browser before they are sent. Drag a photo from your computer onto the row of a room, or use the file button.
 
 ## Preview and creating
 

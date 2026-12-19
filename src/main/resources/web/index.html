@@ -51,6 +51,10 @@ a{color:#0a58ca}
 .imgrow{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:2px 0 6px 36px}
 .imgrow img{width:72px;height:48px;object-fit:cover;border-radius:8px;background:#e9e9ee}
 .imgrow small{color:#6b6762;font-size:12.5px}
+.imgrow{border:2px dashed transparent;border-radius:12px;transition:background .15s,border-color .15s}
+.imgrow .drophint{color:#6b6762;font-size:12.5px}
+.imgrow.dragover{border-color:#ff7a00;background:#fff3e6}
+.imgrow.dragover .drophint{color:#b85600;font-weight:600}
 .sw{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.sw small{color:#6b6762;font-size:12.5px;margin-right:2px}
 .dot{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #c9c6be;cursor:pointer;padding:0;flex:none}
 .dot.on{box-shadow:0 0 0 3px #1c1c1e}.dot.none{background:#fff;font-size:14px;color:#6b6762;line-height:1}
@@ -309,7 +313,7 @@ async function load(){
 }
 const isPhoto=()=>{const l=LAY.find(x=>x.id===st.lay);return !!l&&(l.archetype==='photo'||l.archetype==='photobig')};
 function imgRow(r,i){
- return '<div class="imgrow">'+(r.img?'<img src="'+esc(r.img)+'" alt="">':'')+'<label style="margin:0;font-weight:500">'+(r.img?'Anderes Bild':'Foto hochladen')+' <input type="file" accept="image/jpeg,image/png,image/webp" data-up="'+i+'"></label>'+(r.img?'<button type="button" data-rmimg="'+i+'">Bild entfernen</button>':'')+(r.upmsg?'<small class="'+(r.uperr?'er':'')+'">'+esc(r.upmsg)+'</small>':'')+'</div>';
+ return '<div class="imgrow" data-drop="'+i+'">'+(r.img?'<img src="'+esc(r.img)+'" alt="">':'')+'<label style="margin:0;font-weight:500">'+(r.img?'Anderes Bild':'Foto hochladen')+' <input type="file" accept="image/jpeg,image/png,image/webp" data-up="'+i+'"></label><span class="drophint">oder Bild hierher ziehen</span>'+(r.img?'<button type="button" data-rmimg="'+i+'">Bild entfernen</button>':'')+(r.upmsg?'<small class="'+(r.uperr?'er':'')+'">'+esc(r.upmsg)+'</small>':'')+'</div>';
 }
 let WIDGETS=[],widgetsUsed=[];
 async function pickWidget(i,v){
@@ -395,6 +399,14 @@ async function uploadImage(i,file){
   else{r.upmsg=UPERR[j.error]||('Hochladen nicht möglich (Status '+res.status+'). Ist das Binding auf Version 0.4.0?');r.uperr=true}
  }catch(e){r.upmsg='Hochladen nicht möglich: '+e.message;r.uperr=true}
  drawRooms();schedulePreview();
+}
+{
+ const zone=e=>e.target.closest&&e.target.closest('.imgrow'),hasFile=e=>e.dataTransfer&&Array.from(e.dataTransfer.types||[]).includes('Files');
+ document.addEventListener('dragover',e=>{if(!hasFile(e))return;e.preventDefault();document.querySelectorAll('.imgrow.dragover').forEach(x=>x.classList.remove('dragover'));const z=zone(e);if(z){z.classList.add('dragover');e.dataTransfer.dropEffect='copy'}else e.dataTransfer.dropEffect='none'});
+ document.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.querySelectorAll('.imgrow.dragover').forEach(x=>x.classList.remove('dragover'))});
+ document.addEventListener('drop',e=>{if(!hasFile(e))return;e.preventDefault();document.querySelectorAll('.imgrow.dragover').forEach(x=>x.classList.remove('dragover'));
+  const z=zone(e);if(!z)return;const f=Array.from(e.dataTransfer.files).find(x=>/^image\/(jpeg|png|webp)$/.test(x.type));
+  const i=+z.dataset.drop;if(!f){ROOMS[i].upmsg=UPERR.type;ROOMS[i].uperr=true;drawRooms();return}uploadImage(i,f)});
 }
 $('rooms').addEventListener('change',e=>{const u=e.target.dataset.up;if(u!==undefined&&e.target.files[0]){uploadImage(+u,e.target.files[0]);e.stopPropagation()}},true);
 $('rooms').addEventListener('click',e=>{
