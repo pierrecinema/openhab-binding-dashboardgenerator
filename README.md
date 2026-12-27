@@ -8,6 +8,8 @@ The page uses the login of the administrator who opened it, the same way Main UI
 
 ![Dashboard made with the generator](docs/screenshots/zuhause.webp)
 
+https://www.youtube.com/watch?v=Ab2RWdHsxtY
+
 ## Use
 
 1. Install the binding (JAR in `addons`, or from the Marketplace) and add the thing **Dashboard Generator**.
