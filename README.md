@@ -16,7 +16,7 @@ https://www.youtube.com/watch?v=Ab2RWdHsxtY
 2. Open the address shown in its channel **Generator Page**, for example `http://openhab:8080/dashboardgenerator/`, while logged in as administrator.
 3. Go through the five steps below. Nothing is created in openHAB until the last one.
 
-Status: version 1.1.0. See [docs/SPEZIFIKATION.md](docs/SPEZIFIKATION.md).
+Status: version 1.1.1. See [docs/SPEZIFIKATION.md](docs/SPEZIFIKATION.md).
 
 - Support Community ; https://community.openhab.org/t/dashboard-generator-binding-5-0-0-0-6-0-0-0/171370/1
 

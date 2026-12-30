@@ -133,7 +133,9 @@ const CSS = [
 '.dg-bar{height:8px;border-radius:4px;background:#ece8dd;overflow:hidden}.dg-bar .dg-bi{display:block;height:100%;background:#e0a23a;border-radius:4px}',
 '.dg-row{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:10px}.dg-row>*{min-width:0;overflow-wrap:anywhere}.dg-card{min-width:0;overflow:hidden}',
 '.dg-ph{background:linear-gradient(135deg,var(--h),#3a3430);position:relative;color:#fff}',
-'.dg-root.dg-flip{background:#0d0d10}.dg-root.dg-flip.dg-nd{background:#fff}.dg-flip>.dg-pg{filter:invert(.93) hue-rotate(180deg)}.dg-flip .dg-pr,.dg-flip .dg-ph,.dg-flip .dg-on{filter:invert(1) hue-rotate(180deg)}',
+'.dg-root.dg-flip{background:#0d0d10}.dg-root.dg-flip.dg-nd{background:#fff}.dg-flip>.dg-pg{filter:invert(.93) hue-rotate(180deg)}.dg-flip .dg-pr,.dg-flip .dg-ph,.dg-flip .dg-on,.dg-flip .card{filter:invert(1) hue-rotate(180deg)}',
+/* cards of own widgets (f7-card) keep the text colour of openHAB, not the one of the design */
+'.dg-root .card{color:var(--f7-text-color)}',
 '.dg-t1{background:#f2f2f5}.dg-t1 .dg-h1{font-size:34px;letter-spacing:-1px}',
 '.dg-t2{background:#12161f;color:#e8ecf5}.dg-t3{background:linear-gradient(170deg,#241b3a,#3b2a4f 45%,#6a3b4a);color:#fff}',
 '.dg-t4{background:#f6f4ef;color:#1d1b17}.dg-t5{background:#161a26;color:#fff}.dg-t6{background:#eceaf0}.dg-t7{background:#f7f8f6}',
